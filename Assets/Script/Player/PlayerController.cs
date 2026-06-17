@@ -1,0 +1,445 @@
+// WARN: W01 = Create a That Corresponding Script first, its usually required to have those.
+
+using UnityEngine;
+// using System.Collections;
+
+public class PlayerController : MonoBehaviour
+{
+    [SerializeField] private float movementSpeed = 10.0f;
+    [SerializeField] private float accelAmount = 8.0f;
+    [SerializeField] private float deccelAmount = 4.5f;
+    [SerializeField] private float jumpHeight = 4.0f;
+    [SerializeField] private float fallSpeed = 15.0f;
+    [SerializeField] private float maxFallSpeed = 24.0f;
+    [SerializeField] private float jumpHangTime = 0.55f;
+    [SerializeField] private float airHangMultiplier = 0.3f;
+    [SerializeField] private float coyoteTime = 0.2f;
+    [SerializeField] private float wallJumpTime = 0.5f;
+    [SerializeField] private float wallJumpLockTime = 0.045f;
+    [SerializeField] private float jumpInputBuffer = 0.5f;
+    [SerializeField] private float slideSpeed = 2.0f;
+    [SerializeField] private float airAccel = 0.5f;
+    [SerializeField] private float defaultGravity = 5.0f;
+    [SerializeField] private float hurtLength = 0.3f;
+    [SerializeField] private float poiseLength = 0.8f;
+    [SerializeField] private float knockMultiplier = 0.375f;
+
+    [SerializeField] private Transform groundPos;
+    [SerializeField] private Transform rightwallPos;
+    [SerializeField] private LayerMask colliderMask;
+    [SerializeField] private LayerMask oneWayCollider;
+    [SerializeField] private LayerMask enemyCollider;
+    [SerializeField] private Vector2 wallJumpForce = new Vector2(10.0f, 2.5f);
+    [SerializeField] private Vector2 knockbackForce = new Vector2(2.0f, 4.5f);
+    // [SerializeField] private GameObject interactPrompt;
+    // [SerializeField] private LayerMask boundsBoxLayer; //only for testing, so i can move the player starting position wherever i want
+    [SerializeField] private Vector2 wallCheckSize = new Vector2(0.15f, 0.75f);
+    [SerializeField] private Vector2 groundCheckSize = new Vector2(0.75f, 0.15f);
+
+    // NOTE: Added Function
+    // QL
+    [SerializeField] private ParticleSystem dusttrail;
+
+    private int facingDirection, walljumpDir, knockbackDir; // Direction integer
+    private int state, prevState; // Animation State
+    private float movement, defaultMovementSpeed; // Movement Speed
+    private float walljumpStart, onWallTime; // Wall Jump Timer Logic 
+    private float rollTime; // Basic Timer
+    private float lastGroundTime, lastJumpTime, lastWallTime; // Last Timed value 
+    private bool lockOnWallJump; // Boolean for Forcing Wall jump 
+    // private bool checkBoundingBox;
+
+    private Rigidbody2D rb;
+    private CapsuleCollider2D col;
+    private Animator anim;
+    private Vector2 dir, knockforce;
+
+    // NOTE: W01
+    private PlayerTerminal t;
+
+    private readonly int idle = Animator.StringToHash("idle");
+    private readonly int walk = Animator.StringToHash("walk");
+    private readonly int attack = Animator.StringToHash("attack");
+    private readonly int skill = Animator.StringToHash("skill");
+    private readonly int dodge = Animator.StringToHash("dodge");
+    private readonly int hurt = Animator.StringToHash("hurt");
+    private readonly int jump = Animator.StringToHash("jump");
+    private readonly int fall = Animator.StringToHash("fall");
+    private readonly int slide = Animator.StringToHash("slide");
+
+    private bool canJump()
+    {
+        return lastGroundTime > 0 && !t.onJump && !t.onHurt && !t.onRoll;
+    }
+
+    private bool canWallJump()
+    {
+        return t.onSlide && onWallTime > 0.025f && lastWallTime > 0 && !t.onHurt;
+    }
+
+    private bool canSlide()
+    {
+        return lastGroundTime <= 0 && lastWallTime > 0 && !t.onHurt;
+    }
+
+    private bool canRoll()
+    {
+        return lastGroundTime > 0 && !t.onAttack;
+    }
+
+    //------------------------PRIVATE FUNCTION-------------------------//
+    private void Start()
+    {
+
+        // NOTE: Template Function
+        rb = GetComponent<Rigidbody2D>();
+        col = GetComponent<CapsuleCollider2D>();
+        anim = GetComponent<Animator>();
+
+        facingDirection = 1;
+        defaultMovementSpeed = movementSpeed;
+
+        // NOTE: W01
+        t = GetComponent<PlayerTerminal>();
+        dusttrail.Stop();
+
+        // hitflash = GetComponent<HitflashComponent>();
+        // attackController = GetComponent<PlayerAttack>();
+        // skillController = GetComponent<playerSkill>();
+        // stat = GetComponent<PlayerStats>();
+        // interactable = null;
+
+        // interactPrompt.SetActive(false);
+    }
+
+    private void CollisionCheck()
+    {
+        if (Physics2D.OverlapBox(groundPos.position, groundCheckSize, 0, colliderMask) && !t.onJump)
+        {
+            // if (lastGroundTime == 0)
+            //     Audio.instances.PlaySFX("landed");
+
+            lastGroundTime = coyoteTime;
+        }
+
+        if (Physics2D.OverlapBox(rightwallPos.position, wallCheckSize, 0, colliderMask))
+        {
+            // if (lastWallTime == 0)
+            //     Audio.instances.PlaySFX("landed");
+
+            lastWallTime = coyoteTime;
+        }
+    }
+
+    private void Movement()
+    {   
+        if (lockOnWallJump)
+            return;
+
+        if (lastGroundTime > 0)
+        {
+            dusttrail.gameObject.SetActive(true);
+            if (dir.x != 0 && !dusttrail.isPlaying)
+                dusttrail.Play(); else 
+            if (dir.x == 0)
+                dusttrail.Stop();
+        } else {
+            dusttrail.Stop();
+            dusttrail.gameObject.SetActive(false);
+        }
+
+        float targetSpeed = dir.x * movementSpeed;
+        float acceleration;
+
+        if (t.onWallJump)
+            acceleration = (Mathf.Abs(targetSpeed) > 0.01f) ? accelAmount * airAccel : deccelAmount * airAccel; 
+        else 
+            acceleration = (Mathf.Abs(targetSpeed) > 0.01f) ? accelAmount : deccelAmount; 
+
+        float diff = targetSpeed - rb.linearVelocity.x;
+        float move = diff * acceleration;
+        
+        rb.AddForce(move * Vector2.right, ForceMode2D.Force);
+    }
+
+    private void JumpInput()
+    {
+        // Audio.instances.PlaySFX("jump");
+        lastJumpTime = jumpInputBuffer;
+    }
+
+
+    private void Jump()
+    {
+        lastJumpTime = 0;
+        lastGroundTime = 0;
+
+        float jumpForce = Mathf.Sqrt(jumpHeight * (Physics2D.gravity.y * defaultGravity) * -2) * rb.mass;
+        float force = jumpForce;
+        if (rb.linearVelocity.y < 0)
+            force -= rb.linearVelocity.y;
+        
+        rb.AddForce(Vector2.up * force, ForceMode2D.Impulse);
+    }
+
+    private void JumpCut()
+    {
+        if (t.onWallJump)
+            return;
+    
+        t.onJumpCut = true;
+    }
+
+    private void WallJump(int wdir)
+    {
+        lastJumpTime = 0;
+        lastGroundTime = 0;
+        lastWallTime = 0;
+
+        float jumpForce = Mathf.Sqrt(wallJumpForce.y * (Physics2D.gravity.y * defaultGravity) * -2) * rb.mass;
+        Vector2 force = new Vector2((wallJumpForce.x) * wdir, jumpForce);
+
+        if (Mathf.Sign(rb.linearVelocity.x) != Mathf.Sign(force.x))
+            force.x -= rb.linearVelocity.x;
+        if (rb.linearVelocity.y < 0)
+            force.y -= rb.linearVelocity.y;
+
+        rb.AddForce(force, ForceMode2D.Impulse);
+    }
+
+    private void Slide()
+    {
+        if (t.onWallJump)
+            return;
+
+        if (rb.linearVelocity.y > 0)
+            rb.linearVelocity = Vector2.zero;
+
+        rb.AddForce(Vector2.down * slideSpeed);
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -slideSpeed));
+    }
+
+    private void RollStart()
+    {
+        // Audio.instances.PlaySFX("dash");
+        rollTime = Time.time;
+        t.onRoll = true;
+    }
+
+    private float rollm_temp = 2; // NOTE: temporary roll multiplier
+    private void Roll()
+    {
+        if (dir.x == 0)
+        {
+            // Debug.Log(stat.rollMultiplier);
+            // Vector2 rdir = new Vector2(facingDirection * (defaultMovementSpeed * stat.rollMultiplier) * Time.deltaTime, 0);
+            Vector2 rdir = new Vector2(facingDirection * (defaultMovementSpeed * rollm_temp) * Time.deltaTime, 0);
+            rb.AddForce(rdir, ForceMode2D.Impulse);
+        } else {
+            movementSpeed = defaultMovementSpeed*rollm_temp;
+        }
+
+        if (Time.time > rollTime + 0.5f)
+        {
+            movementSpeed = defaultMovementSpeed;
+            t.onRoll = false;
+        }
+    }
+
+    private void ControlFacingDirection()
+    {
+        // if (attackController.onAttack)
+        //     return;
+
+        transform.Rotate(0, 180, 0);
+        facingDirection *= -1;
+        // interactPrompt.transform.Rotate(0, 180, 0);
+    }
+
+    private int AnimationStateController() 
+    {
+        if (t.onSkill)
+        {
+            return skill;
+        } else 
+        if (t.onAttack) 
+        { 
+            return attack;
+        } else 
+        if (t.onRoll) { return dodge; } else 
+        if (lastGroundTime > 0)
+        {
+            return Mathf.Abs(rb.linearVelocity.x) < 2f ? idle : walk;
+        } else {
+            if (t.onSlide) 
+                return slide;
+            else 
+                return rb.linearVelocity.y > 0 ? jump : fall;
+        }
+    }
+
+    private void Update()
+    {
+        if (t.onHenshin)
+            return;
+
+        if (lastJumpTime > 0) { lastJumpTime -= Time.deltaTime; }
+        if (lastGroundTime > 0) { lastGroundTime -= Time.deltaTime; }
+        if (lastWallTime > 0) { lastWallTime -= Time.deltaTime; }
+        if (t.onSlide) { onWallTime += Time.deltaTime; } else { onWallTime = 0; }
+
+        CollisionCheck();
+
+        state = AnimationStateController();
+        if (state != prevState)
+        {
+        	anim.CrossFade(state, 0, 0);
+        	prevState = state;
+        }
+
+        if (t.onSlide)
+            dir = new Vector2(t.input.wasd.ReadValue<Vector2>().x ,0);
+        else 
+            dir = t.input.wasd.ReadValue<Vector2>();
+
+        if (dir.normalized.x != 0 && dir.normalized.x != facingDirection && dir.normalized.y == 0)
+            ControlFacingDirection();
+        
+        if (t.input.jump.WasPressedThisFrame())
+        {
+            // if (dir.y < 0)
+            //     StartCoroutine(GoDown());
+            // else 
+                JumpInput();
+        }
+        if (t.input.jump.WasReleasedThisFrame())
+            JumpCut();
+        if (t.input.dodge.WasPressedThisFrame() && canRoll())
+            RollStart();
+
+        if (t.onJump && rb.linearVelocity.y < 0)
+            t.onJump = false;
+
+        if (lastGroundTime > 0)
+            t.onJumpCut = false;
+
+        if (t.onWallJump)
+        {
+            if (Time.time - walljumpStart > wallJumpTime)
+                t.onWallJump = false;
+            if (Time.time > walljumpStart + wallJumpLockTime)
+                lockOnWallJump = false;
+        }
+
+        if (lastJumpTime > 0 && canJump() && !canWallJump())
+        {
+            t.onJump = true;
+            t.onJumpCut = false;
+            t.onWallJump = false;
+            Jump();
+        } 
+
+        if (canSlide() && rb.linearVelocity.y < 0)// && ((facingDirection == -1 && dir.x < 0) || (facingDirection == 1 && dir.x > 0)))
+            t.onSlide = true;
+        else 
+            t.onSlide = false;
+
+        if (t.onSlide)
+        {
+            rb.gravityScale = 0;
+        } else
+        if (rb.linearVelocity.y < 0 && dir.y < 0)
+        {
+            rb.gravityScale = maxFallSpeed;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -maxFallSpeed));
+        } else 
+        if (t.onJumpCut)
+        {
+            rb.gravityScale = fallSpeed;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -fallSpeed));
+        } else 
+        if ((t.onJump || t.onWallJump) && Mathf.Abs(rb.linearVelocity.y) < jumpHangTime)
+        {
+            rb.gravityScale = defaultGravity * airHangMultiplier;
+        } else 
+        if (rb.linearVelocity.y < 0)
+        {
+            rb.gravityScale = fallSpeed;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -fallSpeed));
+        }
+        else 
+        {
+            rb.gravityScale = defaultGravity;
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        if (t.onHenshin)
+        {
+            dusttrail.Stop();
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        // if (UIInputManager.instances.onUI || Time.timeScale == 0)
+        if (Time.timeScale == 0)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Movement();
+
+        if (lastJumpTime > 0 && canWallJump() && !canJump())
+        {
+            t.onWallJump = true;
+            lockOnWallJump = true;
+            t.onJumpCut = false;
+            t.onJump = false;
+            walljumpStart = Time.time;
+            walljumpDir = (facingDirection == 1) ? -1 : 1;
+            WallJump(walljumpDir);
+        }
+
+        
+        if (t.onHurt)
+        {
+            Vector2 force = new Vector2((knockbackForce.x) * knockbackDir, knockbackForce.y * knockMultiplier);
+
+            if (rb.linearVelocity.y < 0)
+                force.y -= rb.linearVelocity.y;
+
+            rb.AddForce(force, ForceMode2D.Impulse);
+            rb.gravityScale = defaultGravity * airHangMultiplier;
+        }
+
+        if (t.onSlide)
+            Slide();
+
+        if (t.onRoll)
+            Roll();
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireCube(groundPos.position, new Vector3(groundCheckSize.x, groundCheckSize.y, 0.1f));
+        Gizmos.DrawWireCube(rightwallPos.position, new Vector3(wallCheckSize.x, wallCheckSize.y, 0.1f));
+    }
+
+    // NOTE: for now we dont really need this func yet
+    // private IEnumerator GoDown() 
+    // {
+    //     Collider2D collBelow = Physics2D.OverlapCircle(groundPos.position, 0.5f, oneWayCollider);
+    //     if (collBelow != null)
+    //     {
+    //         Physics2D.IgnoreCollision(col, collBelow.GetComponentsInParent<Collider2D>()[1], true);
+    //         yield return new WaitForSeconds(0.5f);
+    //
+    //         Physics2D.IgnoreCollision(col, collBelow.GetComponentsInParent<Collider2D>()[1], false);
+    //     }
+    // }
+
+
+}
