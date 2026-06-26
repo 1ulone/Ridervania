@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a6e59f1eb392b34b96c08d6be02f69e, type: 3}
+  m_Name: Green
+  m_EditorClassIdentifier: 
+  tag: green
+  movementSpeed: 10
+  accelAmount: 5
+  deccelAmount: 5
+  jumpHeight: 3
+  fallSpeed: 12
+  maxFallSpeed: 20
+  jumpHangTime: 0.55
+  airHangMultiplier: 0.5
+  coyoteTime: 0.2
+  wallJumpTime: 0.5
+  wallJumpLockTime: 0.01
+  jumpInputBuffer: 0.5
+  slideSpeed: 2
+  airAccel: 0.5
+  defaultGravity: 5
+  hurtLength: 0.3
+  poiseLength: 0.8
+  knockMultiplier: 0.375
+  rollMultiplier: 2

@@ -251,7 +251,7 @@ ScriptedImporter:
     uvTransform: {x: 24, y: 106}
   - name: Frame_6
     originalName: 
-    pivot: {x: 0.54545456, y: 0.6666667}
+    pivot: {x: 0.45454547, y: 0.6666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -272,7 +272,7 @@ ScriptedImporter:
     uvTransform: {x: 4, y: 100}
   - name: Frame_7
     originalName: 
-    pivot: {x: 0.45454547, y: 0.6666667}
+    pivot: {x: 0.54545456, y: 0.6666667}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -699,7 +699,7 @@ ScriptedImporter:
       frameIndex: 6
       additiveSortOrder: 0
       cellRect:
-        x: 0
+        x: 1
         y: 0
         width: 11
         height: 9
@@ -708,7 +708,7 @@ ScriptedImporter:
       frameIndex: 7
       additiveSortOrder: 0
       cellRect:
-        x: 1
+        x: 0
         y: 0
         width: 11
         height: 9

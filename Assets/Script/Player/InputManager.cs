@@ -12,6 +12,8 @@ public class InputManager : MonoBehaviour
     public InputAction dodge { get; private set; }
     public InputAction interact { get; private set; }
     public InputAction skill { get; private set; }
+    public InputAction toggleRight { get; private set; }
+    public InputAction toggleLeft { get; private set; }
     public InputAction inventory { get; private set; }
     public InputAction pause { get; private set; }
 
@@ -29,6 +31,8 @@ public class InputManager : MonoBehaviour
         dodge = input.actions["Dodge"];
         interact = input.actions["Interact"];
         skill = input.actions["Skill"];
+        toggleRight = input.actions["ToggleRight"];
+        toggleLeft = input.actions["ToggleLeft"];
         inventory = input.actions["Inventory"];
         pause = input.actions["Pause"];
 
@@ -37,7 +41,10 @@ public class InputManager : MonoBehaviour
         attack.Enable();
         dodge.Enable();
         skill.Enable();
+        toggleRight.Enable();
+        toggleLeft.Enable();
         interact.Enable();
+        inventory.Enable();
         pause.Enable();
     }
     
@@ -58,7 +65,10 @@ public class InputManager : MonoBehaviour
     private void OnDisable()
     {
         DisablePlayerInput();
+        toggleRight.Disable();
+        toggleLeft.Disable();
         interact.Disable();
+        inventory.Disable();
         pause.Disable();
     }
 }

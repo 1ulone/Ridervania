@@ -12,5 +12,8 @@ public class HitboxController : MonoBehaviour
         => hitbox.enabled = true;
 
     public void stopHitbox()
-        => hitbox.enabled = false;
+    {
+        hitbox.enabled = false;
+        this.gameObject.SetActive(false);
+    }
 }

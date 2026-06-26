@@ -20,9 +20,11 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
+        if (t.onHenshin)
+            return;
+
         if (t.input.attack.WasPressedThisFrame() && !t.onAttack && canAttack)
         {
-            hitbox.gameObject.SetActive(true);
             t.onAttack = true;
             canAttack = false;
         }
@@ -37,10 +39,14 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
+    public void onCreateHitbox()
+    {
+        hitbox.gameObject.SetActive(true);
+    }
+
     public void OnEndAttack()
     {
         time = Time.time;
-        hitbox.gameObject.SetActive(false);
         t.onAttack = false;
     }
 }

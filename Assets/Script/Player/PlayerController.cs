@@ -5,24 +5,24 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private float movementSpeed = 10.0f;
-    [SerializeField] private float accelAmount = 8.0f;
-    [SerializeField] private float deccelAmount = 4.5f;
-    [SerializeField] private float jumpHeight = 4.0f;
-    [SerializeField] private float fallSpeed = 15.0f;
-    [SerializeField] private float maxFallSpeed = 24.0f;
-    [SerializeField] private float jumpHangTime = 0.55f;
-    [SerializeField] private float airHangMultiplier = 0.3f;
-    [SerializeField] private float coyoteTime = 0.2f;
-    [SerializeField] private float wallJumpTime = 0.5f;
-    [SerializeField] private float wallJumpLockTime = 0.045f;
-    [SerializeField] private float jumpInputBuffer = 0.5f;
-    [SerializeField] private float slideSpeed = 2.0f;
-    [SerializeField] private float airAccel = 0.5f;
-    [SerializeField] private float defaultGravity = 5.0f;
-    [SerializeField] private float hurtLength = 0.3f;
-    [SerializeField] private float poiseLength = 0.8f;
-    [SerializeField] private float knockMultiplier = 0.375f;
+    // [SerializeField] private float movementSpeed = 10.0f;
+    // [SerializeField] private float accelAmount = 8.0f;
+    // [SerializeField] private float deccelAmount = 4.5f;
+    // [SerializeField] private float jumpHeight = 4.0f;
+    // [SerializeField] private float fallSpeed = 15.0f;
+    // [SerializeField] private float maxFallSpeed = 24.0f;
+    // [SerializeField] private float jumpHangTime = 0.55f;
+    // [SerializeField] private float airHangMultiplier = 0.3f;
+    // [SerializeField] private float coyoteTime = 0.2f;
+    // [SerializeField] private float wallJumpTime = 0.5f;
+    // [SerializeField] private float wallJumpLockTime = 0.045f;
+    // [SerializeField] private float jumpInputBuffer = 0.5f;
+    // [SerializeField] private float slideSpeed = 2.0f;
+    // [SerializeField] private float airAccel = 0.5f;
+    // [SerializeField] private float defaultGravity = 5.0f;
+    // [SerializeField] private float hurtLength = 0.3f;
+    // [SerializeField] private float poiseLength = 0.8f;
+    // [SerializeField] private float knockMultiplier = 0.375f;
 
     [SerializeField] private Transform groundPos;
     [SerializeField] private Transform rightwallPos;
@@ -42,7 +42,7 @@ public class PlayerController : MonoBehaviour
 
     private int facingDirection, walljumpDir, knockbackDir; // Direction integer
     private int state, prevState; // Animation State
-    private float movement, defaultMovementSpeed; // Movement Speed
+    private float movement; // Movement Speed
     private float walljumpStart, onWallTime; // Wall Jump Timer Logic 
     private float rollTime; // Basic Timer
     private float lastGroundTime, lastJumpTime, lastWallTime; // Last Timed value 
@@ -84,23 +84,22 @@ public class PlayerController : MonoBehaviour
 
     private bool canRoll()
     {
-        return lastGroundTime > 0 && !t.onAttack;
+        return (lastGroundTime > 0 || t.currentForm == "blue" && t.onWater) && !t.onAttack;
     }
 
     //------------------------PRIVATE FUNCTION-------------------------//
     private void Start()
     {
-
         // NOTE: Template Function
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<CapsuleCollider2D>();
         anim = GetComponent<Animator>();
+        t = GetComponent<PlayerTerminal>();
 
         facingDirection = 1;
-        defaultMovementSpeed = movementSpeed;
+        t.defaultMovementSpeed = t.stats.movementSpeed;
 
         // NOTE: W01
-        t = GetComponent<PlayerTerminal>();
         dusttrail.Stop();
 
         // hitflash = GetComponent<HitflashComponent>();
@@ -119,7 +118,8 @@ public class PlayerController : MonoBehaviour
             // if (lastGroundTime == 0)
             //     Audio.instances.PlaySFX("landed");
 
-            lastGroundTime = coyoteTime;
+            lastGroundTime = t.stats.coyoteTime;
+            t.lastWaterTime = 0;
         }
 
         if (Physics2D.OverlapBox(rightwallPos.position, wallCheckSize, 0, colliderMask))
@@ -127,7 +127,7 @@ public class PlayerController : MonoBehaviour
             // if (lastWallTime == 0)
             //     Audio.instances.PlaySFX("landed");
 
-            lastWallTime = coyoteTime;
+            lastWallTime = t.stats.coyoteTime;
         }
     }
 
@@ -148,13 +148,13 @@ public class PlayerController : MonoBehaviour
             dusttrail.gameObject.SetActive(false);
         }
 
-        float targetSpeed = dir.x * movementSpeed;
+        float targetSpeed = dir.x * t.stats.movementSpeed;
         float acceleration;
 
         if (t.onWallJump)
-            acceleration = (Mathf.Abs(targetSpeed) > 0.01f) ? accelAmount * airAccel : deccelAmount * airAccel; 
+            acceleration = (Mathf.Abs(targetSpeed) > 0.01f) ? t.stats.accelAmount * t.stats.airAccel : t.stats.deccelAmount * t.stats.airAccel; 
         else 
-            acceleration = (Mathf.Abs(targetSpeed) > 0.01f) ? accelAmount : deccelAmount; 
+            acceleration = (Mathf.Abs(targetSpeed) > 0.01f) ? t.stats.accelAmount : t.stats.deccelAmount; 
 
         float diff = targetSpeed - rb.linearVelocity.x;
         float move = diff * acceleration;
@@ -165,16 +165,15 @@ public class PlayerController : MonoBehaviour
     private void JumpInput()
     {
         // Audio.instances.PlaySFX("jump");
-        lastJumpTime = jumpInputBuffer;
+        lastJumpTime = t.stats.jumpInputBuffer;
     }
-
 
     private void Jump()
     {
         lastJumpTime = 0;
         lastGroundTime = 0;
 
-        float jumpForce = Mathf.Sqrt(jumpHeight * (Physics2D.gravity.y * defaultGravity) * -2) * rb.mass;
+        float jumpForce = Mathf.Sqrt(t.stats.jumpHeight * (Physics2D.gravity.y * t.stats.defaultGravity) * -2) * rb.mass;
         float force = jumpForce;
         if (rb.linearVelocity.y < 0)
             force -= rb.linearVelocity.y;
@@ -196,7 +195,7 @@ public class PlayerController : MonoBehaviour
         lastGroundTime = 0;
         lastWallTime = 0;
 
-        float jumpForce = Mathf.Sqrt(wallJumpForce.y * (Physics2D.gravity.y * defaultGravity) * -2) * rb.mass;
+        float jumpForce = Mathf.Sqrt(wallJumpForce.y * (Physics2D.gravity.y * t.stats.defaultGravity) * -2) * rb.mass;
         Vector2 force = new Vector2((wallJumpForce.x) * wdir, jumpForce);
 
         if (Mathf.Sign(rb.linearVelocity.x) != Mathf.Sign(force.x))
@@ -207,6 +206,17 @@ public class PlayerController : MonoBehaviour
         rb.AddForce(force, ForceMode2D.Impulse);
     }
 
+    private void WaterJump()
+    {
+        t.lastWaterTime = 0;
+
+        float jumpForce = Mathf.Sqrt(t.stats.jumpHeight * (Physics2D.gravity.y * t.stats.defaultGravity) * -2) * rb.mass;
+        float force = jumpForce*1.5f;
+
+        rb.AddForce(Vector2.up * force, ForceMode2D.Impulse);
+        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, 32.0f); // NOTE: FIXED at 32 for better generalization 
+    }
+
     private void Slide()
     {
         if (t.onWallJump)
@@ -215,8 +225,8 @@ public class PlayerController : MonoBehaviour
         if (rb.linearVelocity.y > 0)
             rb.linearVelocity = Vector2.zero;
 
-        rb.AddForce(Vector2.down * slideSpeed);
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -slideSpeed));
+        rb.AddForce(Vector2.down * t.stats.slideSpeed);
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -t.stats.slideSpeed));
     }
 
     private void RollStart()
@@ -226,22 +236,21 @@ public class PlayerController : MonoBehaviour
         t.onRoll = true;
     }
 
-    private float rollm_temp = 2; // NOTE: temporary roll multiplier
     private void Roll()
     {
         if (dir.x == 0)
         {
             // Debug.Log(stat.rollMultiplier);
             // Vector2 rdir = new Vector2(facingDirection * (defaultMovementSpeed * stat.rollMultiplier) * Time.deltaTime, 0);
-            Vector2 rdir = new Vector2(facingDirection * (defaultMovementSpeed * rollm_temp) * Time.deltaTime, 0);
+            Vector2 rdir = new Vector2(facingDirection * (t.defaultMovementSpeed * t.stats.rollMultiplier) * Time.deltaTime, 0);
             rb.AddForce(rdir, ForceMode2D.Impulse);
         } else {
-            movementSpeed = defaultMovementSpeed*rollm_temp;
+            t.stats.movementSpeed = t.defaultMovementSpeed*t.stats.rollMultiplier;
         }
 
         if (Time.time > rollTime + 0.5f)
         {
-            movementSpeed = defaultMovementSpeed;
+            t.stats.movementSpeed = t.defaultMovementSpeed;
             t.onRoll = false;
         }
     }
@@ -312,10 +321,14 @@ public class PlayerController : MonoBehaviour
             // else 
                 JumpInput();
         }
+
         if (t.input.jump.WasReleasedThisFrame())
             JumpCut();
         if (t.input.dodge.WasPressedThisFrame() && canRoll())
             RollStart();
+
+        if (rb.linearVelocity.y > 0 && t.lastWaterTime > 0 && t.currentForm == "blue")
+            WaterJump();
 
         if (t.onJump && rb.linearVelocity.y < 0)
             t.onJump = false;
@@ -325,13 +338,13 @@ public class PlayerController : MonoBehaviour
 
         if (t.onWallJump)
         {
-            if (Time.time - walljumpStart > wallJumpTime)
+            if (Time.time - walljumpStart > t.stats.wallJumpTime)
                 t.onWallJump = false;
-            if (Time.time > walljumpStart + wallJumpLockTime)
+            if (Time.time > walljumpStart + t.stats.wallJumpLockTime)
                 lockOnWallJump = false;
         }
 
-        if (lastJumpTime > 0 && canJump() && !canWallJump())
+        if (lastJumpTime > 0 && (canJump() && !canWallJump() || t.onWater && t.currentForm == "blue"))
         {
             t.onJump = true;
             t.onJumpCut = false;
@@ -350,26 +363,26 @@ public class PlayerController : MonoBehaviour
         } else
         if (rb.linearVelocity.y < 0 && dir.y < 0)
         {
-            rb.gravityScale = maxFallSpeed;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -maxFallSpeed));
+            rb.gravityScale = t.stats.maxFallSpeed;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -t.stats.maxFallSpeed));
         } else 
         if (t.onJumpCut)
         {
-            rb.gravityScale = fallSpeed;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -fallSpeed));
+            rb.gravityScale = t.stats.fallSpeed;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -t.stats.fallSpeed));
         } else 
-        if ((t.onJump || t.onWallJump) && Mathf.Abs(rb.linearVelocity.y) < jumpHangTime)
+        if ((t.onJump || t.onWallJump) && Mathf.Abs(rb.linearVelocity.y) < t.stats.jumpHangTime)
         {
-            rb.gravityScale = defaultGravity * airHangMultiplier;
+            rb.gravityScale = t.stats.defaultGravity * t.stats.airHangMultiplier;
         } else 
         if (rb.linearVelocity.y < 0)
         {
-            rb.gravityScale = fallSpeed;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -fallSpeed));
+            rb.gravityScale = t.stats.fallSpeed;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, Mathf.Max(rb.linearVelocity.y, -t.stats.fallSpeed));
         }
         else 
         {
-            rb.gravityScale = defaultGravity;
+            rb.gravityScale = t.stats.defaultGravity;
         }
     }
 
@@ -405,13 +418,13 @@ public class PlayerController : MonoBehaviour
         
         if (t.onHurt)
         {
-            Vector2 force = new Vector2((knockbackForce.x) * knockbackDir, knockbackForce.y * knockMultiplier);
+            Vector2 force = new Vector2((knockbackForce.x) * knockbackDir, knockbackForce.y * t.stats.knockMultiplier);
 
             if (rb.linearVelocity.y < 0)
                 force.y -= rb.linearVelocity.y;
 
             rb.AddForce(force, ForceMode2D.Impulse);
-            rb.gravityScale = defaultGravity * airHangMultiplier;
+            rb.gravityScale = t.stats.defaultGravity * t.stats.airHangMultiplier;
         }
 
         if (t.onSlide)
