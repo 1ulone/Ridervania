@@ -10,6 +10,7 @@ namespace cone.core
 		[SerializeField] private Transform defaultTarget;
 		[SerializeField] private float cameraSpeed = 7.5f;
 		[SerializeField] private Vector2 maxCameraThreshold, minCameraThreshold;
+		[SerializeField] private Vector3 offset;
 	
 		public Transform target { get; private set; }
 		private const int zValue = -10;
@@ -40,7 +41,7 @@ namespace cone.core
 			if (ignoreThreshold)
 				return;
 
-			Vector3 smoothCam = Vector3.Lerp(transform.position, target.position, cameraSpeed * Time.fixedUnscaledDeltaTime);
+			Vector3 smoothCam = Vector3.Lerp(transform.position, target.position + offset, cameraSpeed * Time.fixedUnscaledDeltaTime);
 			Vector3 lockedCam = new Vector3(
 					Mathf.Clamp(smoothCam.x, minCameraThreshold.x, maxCameraThreshold.x),
 					Mathf.Clamp(smoothCam.y, minCameraThreshold.y, maxCameraThreshold.y), zValue);

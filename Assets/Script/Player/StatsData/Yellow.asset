@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Yellow
   m_EditorClassIdentifier: 
   tag: yellow
-  movementSpeed: 10
-  accelAmount: 8
-  deccelAmount: 4.5
-  jumpHeight: 4
-  fallSpeed: 15
-  maxFallSpeed: 24
+  movementSpeed: 5.5
+  accelAmount: 6
+  deccelAmount: 6
+  jumpHeight: 2.5
+  fallSpeed: 8
+  maxFallSpeed: 10
   jumpHangTime: 0.55
   airHangMultiplier: 0.3
   coyoteTime: 0.2
@@ -31,3 +31,4 @@ MonoBehaviour:
   hurtLength: 0.3
   poiseLength: 0.8
   knockMultiplier: 0.375
+  rollMultiplier: 2

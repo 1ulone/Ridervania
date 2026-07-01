@@ -40,7 +40,7 @@ public class PlayerController : MonoBehaviour
     // QL
     [SerializeField] private ParticleSystem dusttrail;
 
-    private int facingDirection, walljumpDir, knockbackDir; // Direction integer
+    private int walljumpDir; // Direction integer
     private int state, prevState; // Animation State
     private float movement; // Movement Speed
     private float walljumpStart, onWallTime; // Wall Jump Timer Logic 
@@ -96,8 +96,9 @@ public class PlayerController : MonoBehaviour
         anim = GetComponent<Animator>();
         t = GetComponent<PlayerTerminal>();
 
-        facingDirection = 1;
+        t.facingDirection = 1;
         t.defaultMovementSpeed = t.stats.movementSpeed;
+        movement = t.defaultMovementSpeed;
 
         // NOTE: W01
         dusttrail.Stop();
@@ -120,6 +121,7 @@ public class PlayerController : MonoBehaviour
 
             lastGroundTime = t.stats.coyoteTime;
             t.lastWaterTime = 0;
+            t.onGreenJump = false;
         }
 
         if (Physics2D.OverlapBox(rightwallPos.position, wallCheckSize, 0, colliderMask))
@@ -136,6 +138,9 @@ public class PlayerController : MonoBehaviour
         if (lockOnWallJump)
             return;
 
+        if (!t.onRoll && movement != t.defaultMovementSpeed)
+            movement = t.defaultMovementSpeed;
+
         if (lastGroundTime > 0)
         {
             dusttrail.gameObject.SetActive(true);
@@ -148,7 +153,7 @@ public class PlayerController : MonoBehaviour
             dusttrail.gameObject.SetActive(false);
         }
 
-        float targetSpeed = dir.x * t.stats.movementSpeed;
+        float targetSpeed = dir.x * movement;
         float acceleration;
 
         if (t.onWallJump)
@@ -217,6 +222,18 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, 32.0f); // NOTE: FIXED at 32 for better generalization 
     }
 
+    private void GreenJump()
+    {   
+        t.onGreenJump = false;
+
+        float jumpForce = Mathf.Sqrt(t.stats.jumpHeight * (Physics2D.gravity.y * t.stats.defaultGravity) * -2) * rb.mass;
+        float force = jumpForce* 1.5f;
+
+        rb.linearVelocity = Vector2.zero;
+        rb.AddForce(Vector2.up * force, ForceMode2D.Impulse);
+        rb.linearVelocity = Vector3.ClampMagnitude(rb.linearVelocity, 20.0f); 
+    }
+
     private void Slide()
     {
         if (t.onWallJump)
@@ -234,6 +251,7 @@ public class PlayerController : MonoBehaviour
         // Audio.instances.PlaySFX("dash");
         rollTime = Time.time;
         t.onRoll = true;
+        t.canBeHurt = false;
     }
 
     private void Roll()
@@ -242,31 +260,36 @@ public class PlayerController : MonoBehaviour
         {
             // Debug.Log(stat.rollMultiplier);
             // Vector2 rdir = new Vector2(facingDirection * (defaultMovementSpeed * stat.rollMultiplier) * Time.deltaTime, 0);
-            Vector2 rdir = new Vector2(facingDirection * (t.defaultMovementSpeed * t.stats.rollMultiplier) * Time.deltaTime, 0);
+            Vector2 rdir = new Vector2(t.facingDirection * (t.defaultMovementSpeed * t.stats.rollMultiplier) * Time.deltaTime, 0);
             rb.AddForce(rdir, ForceMode2D.Impulse);
         } else {
-            t.stats.movementSpeed = t.defaultMovementSpeed*t.stats.rollMultiplier;
+            movement = t.defaultMovementSpeed*t.stats.rollMultiplier;
         }
 
         if (Time.time > rollTime + 0.5f)
         {
-            t.stats.movementSpeed = t.defaultMovementSpeed;
+            movement = t.defaultMovementSpeed;
             t.onRoll = false;
+            t.canBeHurt = true;
         }
     }
 
     private void ControlFacingDirection()
     {
-        // if (attackController.onAttack)
-        //     return;
+        if (t.onAttack)
+            return;
 
         transform.Rotate(0, 180, 0);
-        facingDirection *= -1;
+        t.facingDirection *= -1;
         // interactPrompt.transform.Rotate(0, 180, 0);
     }
 
     private int AnimationStateController() 
     {
+        if (t.onHurt)
+        {
+            return hurt;
+        } else 
         if (t.onSkill)
         {
             return skill;
@@ -311,7 +334,7 @@ public class PlayerController : MonoBehaviour
         else 
             dir = t.input.wasd.ReadValue<Vector2>();
 
-        if (dir.normalized.x != 0 && dir.normalized.x != facingDirection && dir.normalized.y == 0)
+        if (dir.normalized.x != 0 && dir.normalized.x != t.facingDirection && dir.normalized.y == 0)
             ControlFacingDirection();
         
         if (t.input.jump.WasPressedThisFrame())
@@ -388,7 +411,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (t.onHenshin)
+        if (t.onHenshin || t.onAttack && (t.currentForm != "green" && t.currentForm != "blue"))
         {
             dusttrail.Stop();
             rb.linearVelocity = Vector2.zero;
@@ -402,7 +425,33 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        if (t.onHurt)
+        {
+            if (t.knockbackTime + 0.25f <= Time.time && t.knockbackTime != 0)
+            {
+                t.knockbackTime = 0;
+                rb.linearVelocity = Vector2.zero;
+            }
+
+            if (t.knockbackTime == 0)
+                return;
+
+            Vector2 force = new Vector2((knockbackForce.x) * t.knockbackDir, knockbackForce.y * t.stats.knockMultiplier);
+
+            if (rb.linearVelocity.y < 0)
+                force.y -= rb.linearVelocity.y;
+
+            rb.linearVelocity = Vector2.zero;
+            rb.AddForce(force, ForceMode2D.Impulse);
+
+            return;
+            // rb.gravityScale = t.stats.defaultGravity * t.stats.airHangMultiplier;
+        }
+
         Movement();
+
+        if (t.onGreenJump)
+            GreenJump();
 
         if (lastJumpTime > 0 && canWallJump() && !canJump())
         {
@@ -411,21 +460,10 @@ public class PlayerController : MonoBehaviour
             t.onJumpCut = false;
             t.onJump = false;
             walljumpStart = Time.time;
-            walljumpDir = (facingDirection == 1) ? -1 : 1;
+            walljumpDir = (t.facingDirection == 1) ? -1 : 1;
             WallJump(walljumpDir);
         }
 
-        
-        if (t.onHurt)
-        {
-            Vector2 force = new Vector2((knockbackForce.x) * knockbackDir, knockbackForce.y * t.stats.knockMultiplier);
-
-            if (rb.linearVelocity.y < 0)
-                force.y -= rb.linearVelocity.y;
-
-            rb.AddForce(force, ForceMode2D.Impulse);
-            rb.gravityScale = t.stats.defaultGravity * t.stats.airHangMultiplier;
-        }
 
         if (t.onSlide)
             Slide();

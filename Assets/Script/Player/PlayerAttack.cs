@@ -2,10 +2,14 @@ using UnityEngine;
 
 public class PlayerAttack : MonoBehaviour
 {
-    [SerializeField] private HitboxController hitbox;
     [SerializeField] private float cooldownTime = 0.15f;
+    [SerializeField] private float arrowSpeed = 6.5f;
+    [SerializeField] private LayerMask enemyMask;
+    [SerializeField] private HitboxController hitbox;
+    [SerializeField] private Vector3 arrowOffset;
 
     private PlayerTerminal t; 
+    private int damage = 1;
 
     private float time;
     private bool canAttack;
@@ -14,14 +18,16 @@ public class PlayerAttack : MonoBehaviour
     {
         t = GetComponent<PlayerTerminal>();
         hitbox.gameObject.SetActive(false);
-        hitbox.damage = 1; 
         canAttack = true;
     } 
 
     private void Update()
     {
-        if (t.onHenshin)
+        if (t.onHenshin || t.onHurt)
+        {
+            hitbox.gameObject.SetActive(false);
             return;
+        }
 
         if (t.input.attack.WasPressedThisFrame() && !t.onAttack && canAttack)
         {
@@ -39,9 +45,41 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    public void onCreateHitbox()
+    public void OnCreateHitbox()
     {
+        // Collider2D hitEnt = Physics2D.OverlapCircle(transform.position + (Vector3.right * t.facingDirection), 1f, enemyMask);
+        // if (hitEnt != null && hitEnt.TryGetComponent<IDamageable>(out IDamageable damageable)) 
+        //     { damageable.GetHurt(damage, t.facingDirection); }
+
         hitbox.gameObject.SetActive(true);
+        // hitboxAnvwdiim.name = "hitbox" + t.currentForm;
+
+        hitbox.facingDirection = t.facingDirection;
+        hitbox.colorCode = t.currentForm;
+        hitbox.damage = damage;
+
+        hitbox.colorMatchEvent = ()=> {
+            hitbox.damage = damage*2;
+        };
+
+        if (t.currentForm == "green")
+        {
+            hitbox.colorMatchEvent = ()=> {
+                hitbox.damage = damage;
+                t.onGreenJump = true;
+            };
+        }
+
+        if (t.currentForm != "yellow")
+            return;
+
+        BulletController bullet = Pool.instances.CreateObject("yellowArrow", transform.position + new Vector3(arrowOffset.x * 0.25f, arrowOffset.y, 0.0f), Vector3.zero).GetComponent<BulletController>();
+        HitboxController bullet_hb = bullet.GetComponent<HitboxController>();
+
+        bullet.Move(arrowSpeed, t.facingDirection * Vector2.right);
+        bullet_hb.damage = damage;
+        bullet_hb.facingDirection = t.facingDirection;
+        bullet_hb.colorCode = "yellow";
     }
 
     public void OnEndAttack()

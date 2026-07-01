@@ -3,13 +3,15 @@ using System.Collections.Generic;
 
 public class PlayerTerminal : MonoBehaviour
 {
-    public const string redHex = "#E60000";
-    public const string blueHex = "#0000FE";
-    public const string greenHex = "#7BFF30";
-    public const string yellowHex = "#FFFF00";
-    public const string purpleHex = "#FF00FE";
+    public static int health { get; private set; }
+    public static int energy { get; private set; }
+
+    public const int maxEnergy = 999;
+    public const int maxHealth = 12;
 
     public int formIndex { get; set; }
+    public int facingDirection { get; set; }
+    public int knockbackDir { get; set; }
     public string currentForm { get; set; }
 
     public bool onJump { get; set; }
@@ -22,11 +24,14 @@ public class PlayerTerminal : MonoBehaviour
     public bool onAttack { get; set; }
     public bool onSkill { get; set; }
     public bool onWater { get; set; }
+    public bool onGreenJump { get; set; }
+    public bool canBeHurt { get; set; }
 
+    public float knockbackTime { get; set; }
     public float lastWaterTime { get; set; }
     public float defaultMovementSpeed { get; set; }
 
-    public List<string> hexColors;
+    public List<Color> hexColors;
     public InputManager input { get; private set; }
     public PlayerTrigger trigger { get; private set; }
     public PlayerStatsData tempData { get; set; }
@@ -39,17 +44,47 @@ public class PlayerTerminal : MonoBehaviour
         input = InputManager.instance;
         trigger = GetComponentInChildren<PlayerTrigger>();
 
-        hexColors = new List<string>();
+        health = maxHealth;
+        canBeHurt = true;
 
-        hexColors.Add(redHex);
-        hexColors.Add(blueHex);
-        hexColors.Add(greenHex);
-        hexColors.Add(yellowHex);
-        hexColors.Add(purpleHex);
+        hexColors = new List<Color>();
+
+        hexColors.Add(ColorController.red);
+        hexColors.Add(ColorController.blue);
+        hexColors.Add(ColorController.green);
+        hexColors.Add(ColorController.yellow);
+        hexColors.Add(ColorController.purple);
     }
 
     private void Update()
     {
         if (lastWaterTime > 0) { lastWaterTime -= lastWaterTime; }
+    }
+
+    public static void addHealth(int h)
+    {
+        health += h;
+        if (health >= maxHealth)
+            health = maxHealth;
+
+        PlayerUI.instances.UpdateHealthUI(health, false);
+    }
+
+    public static void decreaseHealth(int d)
+    {
+        health -= d;
+        if (health <= 0)
+            health = 0;
+
+        PlayerUI.instances.UpdateHealthUI(health);
+    }
+
+    public static void addEnergy(int e)
+    {
+        energy += e;
+        if (energy >= maxEnergy)
+            energy = maxEnergy;
+
+        PlayerUI.instances.UpdateEnergyUI(energy);
     }
 }

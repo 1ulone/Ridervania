@@ -1,7 +1,9 @@
 using UnityEngine;
 
 public class PlayerHenshin : MonoBehaviour
-{
+{   
+    // TODO: use the energy or smth
+
     [SerializeField] private float cooldownTime = 0.25f;
     [SerializeField] private Animator hitboxAnim;
     [SerializeField] private Form baseForm;
@@ -12,16 +14,20 @@ public class PlayerHenshin : MonoBehaviour
 
     private Animator anim;
     private PlayerTerminal t;
+    private Rigidbody2D rb;
 
     private void Start()
     {
         anim = GetComponent<Animator>();
         t = GetComponent<PlayerTerminal>();
+        rb = GetComponent<Rigidbody2D>();
 
         iconRenderer.enabled = false;
         canChangeIcon = true;
         t.formIndex = 0;
         t.currentForm = baseForm.tag;
+
+        PlayerUI.instances.UpdateFormUI(baseForm.icon);
     }
 
     private void Update()
@@ -35,32 +41,31 @@ public class PlayerHenshin : MonoBehaviour
         if (t.input.skill.WasPressedThisFrame())
         {
             Form nf = t.currentForm == forms[t.formIndex].tag ? baseForm : forms[t.formIndex];
+            anim.runtimeAnimatorController = nf.animController;
+            hitboxAnim.runtimeAnimatorController = nf.hitboxAnimController;
+
             if (nf.tag != "base")
             { 
                 t.onHenshin = true; 
+                rb.constraints = RigidbodyConstraints2D.FreezeAll;
+                anim.SetTrigger("switch");
             }
             else 
             {
                 ParticleSystem henshinOffEff = Pool.instances.CreateObject("henshinoff", transform.position, Vector3.zero).GetComponent<ParticleSystem>();
-                if (ColorUtility.TryParseHtmlString(t.hexColors[t.formIndex], out Color nc))
-                {
-                    var ps = henshinOffEff.main;
-                    ps.startColor = nc;
-                }
+                var ps = henshinOffEff.main;
+                ps.startColor = t.hexColors[t.formIndex];
                 henshinOffEff.Play();
             }
-            anim.runtimeAnimatorController = nf.animController;
-            hitboxAnim.runtimeAnimatorController = nf.hitboxAnimController;
-
-            if (t.currentForm != "base")
-                anim.SetTrigger("switch");
 
             t.currentForm = nf.tag;
             t.stats = nf.statsData;
-            t.defaultMovementSpeed = t.stats.movementSpeed;
 
             if (t.onWater)
                 t.trigger.AddWaterModifier();
+
+            t.defaultMovementSpeed = t.stats.movementSpeed;
+            PlayerUI.instances.UpdateFormUI(t.currentForm == "base" ? baseForm.icon : forms[t.formIndex].icon);
         }
         
         if (!canChangeIcon)
@@ -101,7 +106,11 @@ public class PlayerHenshin : MonoBehaviour
     }
 
     public void onEndHenshin()
-        => t.onHenshin = false;
+    { 
+        t.onHenshin = false;
+        rb.constraints = RigidbodyConstraints2D.None;
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+    }
 }
 
 [System.Serializable]

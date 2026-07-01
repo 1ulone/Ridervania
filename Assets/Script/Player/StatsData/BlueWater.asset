@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BlueWater
   m_EditorClassIdentifier: 
   tag: blue
-  movementSpeed: 6
+  movementSpeed: 7
   accelAmount: 4
   deccelAmount: 4
   jumpHeight: 3
@@ -31,4 +31,4 @@ MonoBehaviour:
   hurtLength: 0.3
   poiseLength: 0.8
   knockMultiplier: 0.375
-  rollMultiplier: 3
+  rollMultiplier: 2

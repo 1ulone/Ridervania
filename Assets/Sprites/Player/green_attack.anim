@@ -21,13 +21,11 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -3943697269344562140, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
-    - time: 0.099999905
-      value: {fileID: -2797863392330252148, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
-    - time: 0.20000029
-      value: {fileID: 3413199942434791742, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
-    - time: 0.4900003
-      value: {fileID: 3413199942434791742, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
+      value: {fileID: 4591566512114780880, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
+    - time: 0.08
+      value: {fileID: -7171013223369761931, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
+    - time: 0.18
+      value: {fileID: -7171013223369761931, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -50,16 +48,15 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: -3943697269344562140, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
-    - {fileID: -2797863392330252148, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
-    - {fileID: 3413199942434791742, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
-    - {fileID: 3413199942434791742, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
+    - {fileID: 4591566512114780880, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
+    - {fileID: -7171013223369761931, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
+    - {fileID: -7171013223369761931, guid: e4e69deb5f03afd4b9ca42cafd56cf77, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.5000003
+    m_StopTime: 0.19000001
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -79,14 +76,14 @@ AnimationClip:
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
   m_Events:
-  - time: 0.11
-    functionName: onCreateHitbox
+  - time: 0
+    functionName: OnCreateHitbox
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.47
+  - time: 0.17
     functionName: OnEndAttack
     data: 
     objectReferenceParameter: {fileID: 0}

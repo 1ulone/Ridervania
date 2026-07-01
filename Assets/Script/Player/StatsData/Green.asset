@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Green
   m_EditorClassIdentifier: 
   tag: green
-  movementSpeed: 10
+  movementSpeed: 7.5
   accelAmount: 5
   deccelAmount: 5
   jumpHeight: 3
-  fallSpeed: 12
-  maxFallSpeed: 20
+  fallSpeed: 6.5
+  maxFallSpeed: 12
   jumpHangTime: 0.55
   airHangMultiplier: 0.5
   coyoteTime: 0.2

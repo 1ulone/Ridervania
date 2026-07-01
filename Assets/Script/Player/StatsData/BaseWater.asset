@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BaseWater
   m_EditorClassIdentifier: 
   tag: base
-  movementSpeed: 6
+  movementSpeed: 4
   accelAmount: 2.5
   deccelAmount: 1
   jumpHeight: 4
@@ -31,4 +31,4 @@ MonoBehaviour:
   hurtLength: 0.3
   poiseLength: 0.8
   knockMultiplier: 0.375
-  rollMultiplier: 1.5
+  rollMultiplier: 1.25

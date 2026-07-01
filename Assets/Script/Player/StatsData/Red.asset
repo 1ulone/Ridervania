@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Red
   m_EditorClassIdentifier: 
   tag: red
-  movementSpeed: 6
+  movementSpeed: 4
   accelAmount: 5
   deccelAmount: 3.25
   jumpHeight: 3
-  fallSpeed: 20
-  maxFallSpeed: 28
+  fallSpeed: 10
+  maxFallSpeed: 14
   jumpHangTime: 0.33
   airHangMultiplier: 0.25
   coyoteTime: 0.2
@@ -31,3 +31,4 @@ MonoBehaviour:
   hurtLength: 0.3
   poiseLength: 0.8
   knockMultiplier: 0.375
+  rollMultiplier: 2
