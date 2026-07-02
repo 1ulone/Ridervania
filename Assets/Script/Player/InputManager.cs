@@ -23,6 +23,12 @@ public class InputManager : MonoBehaviour
         input = GetComponent<PlayerInput>();
     }
 
+    private void Update()
+    {
+        if (pause.WasPressedThisFrame())
+            PauseManager.instances.TogglePause();
+    }
+
     private void EnablePlayerInput()
     {
         wasd = input.actions["Move"];

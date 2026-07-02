@@ -84,7 +84,7 @@ public class PlayerController : MonoBehaviour
 
     private bool canRoll()
     {
-        return (lastGroundTime > 0 || t.currentForm == "blue" && t.onWater) && !t.onAttack;
+        return (lastGroundTime > 0 || t.currentForm.tag == "blue" && t.onWater) && !t.onAttack;
     }
 
     //------------------------PRIVATE FUNCTION-------------------------//
@@ -312,6 +312,9 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0)
+            return;
+
         if (t.onHenshin)
             return;
 
@@ -350,7 +353,7 @@ public class PlayerController : MonoBehaviour
         if (t.input.dodge.WasPressedThisFrame() && canRoll())
             RollStart();
 
-        if (rb.linearVelocity.y > 0 && t.lastWaterTime > 0 && t.currentForm == "blue")
+        if (rb.linearVelocity.y > 0 && t.lastWaterTime > 0 && t.currentForm.tag == "blue")
             WaterJump();
 
         if (t.onJump && rb.linearVelocity.y < 0)
@@ -367,7 +370,7 @@ public class PlayerController : MonoBehaviour
                 lockOnWallJump = false;
         }
 
-        if (lastJumpTime > 0 && (canJump() && !canWallJump() || t.onWater && t.currentForm == "blue"))
+        if (lastJumpTime > 0 && (canJump() && !canWallJump() || t.onWater && t.currentForm.tag == "blue"))
         {
             t.onJump = true;
             t.onJumpCut = false;
@@ -411,7 +414,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (t.onHenshin || t.onAttack && (t.currentForm != "green" && t.currentForm != "blue"))
+        if (t.onHenshin || t.onAttack && (t.currentForm.tag != "green" && t.currentForm.tag != "blue"))
         {
             dusttrail.Stop();
             rb.linearVelocity = Vector2.zero;

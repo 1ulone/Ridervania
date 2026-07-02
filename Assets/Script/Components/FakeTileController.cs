@@ -5,20 +5,22 @@ public class FakeTileController : TriggerController
     [SerializeField] private FakeTileController[] neighbourTile;
     [SerializeField] private Transform sprite;
     [SerializeField] private LayerMask fakeTileMask;
+    [SerializeField] private bool respawn = false;
+
     private Rigidbody2D rb;
     private BoxCollider2D box;
     private Vector3 originalPosition;
+    private Vector3 spawnPosition;
     private bool startShaking, invokeShake, isFalling;
 
     private void Start()
     {
-        waitTime = 0.15f;
-
         rb = GetComponentInParent<Rigidbody2D>();
         box = GetComponentsInParent<BoxCollider2D>()[1];
         rb.bodyType = RigidbodyType2D.Static;
 
         originalPosition = sprite.localPosition;
+        spawnPosition = rb.transform.position;
         invokeShake = false;
         isFalling = false;
     }
@@ -55,8 +57,11 @@ public class FakeTileController : TriggerController
             return;
 
         isFalling = true;
-        foreach(FakeTileController ft in neighbourTile)
-            ft.Fall();
+        if (neighbourTile.Length > 0)
+        {
+            foreach(FakeTileController ft in neighbourTile)
+                ft.Fall();
+        }
 
         rb.bodyType = RigidbodyType2D.Dynamic;
         box.gameObject.layer = 10;
@@ -65,14 +70,32 @@ public class FakeTileController : TriggerController
     }
 
     private void deleteObject()
-        => rb.gameObject.SetActive(false);
+    {
+        if (respawn)
+        {
+            sprite.gameObject.SetActive(false);
+            Invoke("Respawn", 3.5f);
+        } else {
+            rb.gameObject.SetActive(false);
+        }
+    }
+
+    private void Respawn()
+    {
+        rb.bodyType = RigidbodyType2D.Static;
+        rb.transform.position = spawnPosition;
+        box.gameObject.layer = 3;
+        sprite.gameObject.SetActive(true);
+        isFalling = false;
+        startShaking = false;
+    }
 
     private void startShake()
         => startShaking = true;
 
-    private void OnDrawGizmos() 
-    {
-        Gizmos.color = Color.yellow;
-		Gizmos.DrawWireSphere(transform.position, 1.0f);
-    }
+		//   private void OnDrawGizmos() 
+		//   {
+		//       Gizmos.color = Color.yellow;
+		// Gizmos.DrawWireSphere(transform.position, 1.0f);
+		//   }
 }

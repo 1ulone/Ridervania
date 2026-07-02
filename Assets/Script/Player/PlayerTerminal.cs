@@ -4,15 +4,19 @@ using System.Collections.Generic;
 public class PlayerTerminal : MonoBehaviour
 {
     public static int health { get; private set; }
-    public static int energy { get; private set; }
 
     public const int maxEnergy = 999;
     public const int maxHealth = 12;
 
-    public int formIndex { get; set; }
+    public static Form firstFormSlot { get; private set; }
+    public static Form secondFormSlot { get; private set; }
+
+    // public int formIndex { get; set; }
     public int facingDirection { get; set; }
     public int knockbackDir { get; set; }
-    public string currentForm { get; set; }
+    public Form currentForm { get; set; } 
+    public Form readyForm { get; set; }
+    // public string currentForm { get; set; }
 
     public bool onJump { get; set; }
     public bool onWallJump { get; set; } 
@@ -31,14 +35,15 @@ public class PlayerTerminal : MonoBehaviour
     public float lastWaterTime { get; set; }
     public float defaultMovementSpeed { get; set; }
 
-    public List<Color> hexColors;
+    public Dictionary<string, Color> hexColors;
     public InputManager input { get; private set; }
     public PlayerTrigger trigger { get; private set; }
     public PlayerStatsData tempData { get; set; }
 
     public PlayerStatsData stats;
     public PlayerStatsData waterModifier;
-    
+    public Form baseForm;
+
     private void Start()
     {
         input = InputManager.instance;
@@ -47,13 +52,18 @@ public class PlayerTerminal : MonoBehaviour
         health = maxHealth;
         canBeHurt = true;
 
-        hexColors = new List<Color>();
+        hexColors = new Dictionary<string, Color>();
 
-        hexColors.Add(ColorController.red);
-        hexColors.Add(ColorController.blue);
-        hexColors.Add(ColorController.green);
-        hexColors.Add(ColorController.yellow);
-        hexColors.Add(ColorController.purple);
+        hexColors.Add("red", ColorController.red);
+        hexColors.Add("blue", ColorController.blue);
+        hexColors.Add("green", ColorController.green);
+        hexColors.Add("yellow", ColorController.yellow);
+        hexColors.Add("purple", ColorController.purple);
+
+        currentForm = baseForm;
+
+        firstFormSlot = null;
+        secondFormSlot = null;
     }
 
     private void Update()
@@ -79,12 +89,39 @@ public class PlayerTerminal : MonoBehaviour
         PlayerUI.instances.UpdateHealthUI(health);
     }
 
-    public static void addEnergy(int e)
-    {
-        energy += e;
-        if (energy >= maxEnergy)
-            energy = maxEnergy;
+    public static void AddForm(Form f)
+    {   
+        FindFirstObjectByType<PlayerHenshin>().DeHenshinEffect(false);
 
-        PlayerUI.instances.UpdateEnergyUI(energy);
+        if (firstFormSlot != null && secondFormSlot != null)
+        {
+            PlayerUI.instances.ChooseDiscardForm(f);
+            return;
+        }
+
+        if (firstFormSlot == null)
+        {
+            firstFormSlot = f;
+            PlayerUI.instances.UpdateSlotFormUI(0, f.icon);
+            FindFirstObjectByType<PlayerTerminal>().readyForm = f;
+        }
+        else 
+        {
+            if (secondFormSlot == null)
+            {
+                secondFormSlot = f;
+                PlayerUI.instances.UpdateSlotFormUI(1, f.icon);
+            }
+        }
+    }
+
+    public static void ReplaceForm(int i, Form f)
+    {
+        Pool.instances.CreateObject(i == 0 ? firstFormSlot.tag : secondFormSlot.tag, FindFirstObjectByType<PlayerTerminal>().transform.position + (Vector3.left*1.5f), Vector3.zero);
+
+        if (i == 0)
+            firstFormSlot = f; else 
+        if (i == 1)
+            secondFormSlot = f;
     }
 }

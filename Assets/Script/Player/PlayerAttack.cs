@@ -23,6 +23,9 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0)
+            return;
+
         if (t.onHenshin || t.onHurt)
         {
             hitbox.gameObject.SetActive(false);
@@ -55,14 +58,14 @@ public class PlayerAttack : MonoBehaviour
         // hitboxAnvwdiim.name = "hitbox" + t.currentForm;
 
         hitbox.facingDirection = t.facingDirection;
-        hitbox.colorCode = t.currentForm;
+        hitbox.colorCode = t.currentForm.tag;
         hitbox.damage = damage;
 
         hitbox.colorMatchEvent = ()=> {
             hitbox.damage = damage*2;
         };
 
-        if (t.currentForm == "green")
+        if (t.currentForm.tag == "green")
         {
             hitbox.colorMatchEvent = ()=> {
                 hitbox.damage = damage;
@@ -70,7 +73,7 @@ public class PlayerAttack : MonoBehaviour
             };
         }
 
-        if (t.currentForm != "yellow")
+        if (t.currentForm.tag != "yellow")
             return;
 
         BulletController bullet = Pool.instances.CreateObject("yellowArrow", transform.position + new Vector3(arrowOffset.x * 0.25f, arrowOffset.y, 0.0f), Vector3.zero).GetComponent<BulletController>();

@@ -177,6 +177,7 @@ namespace cone.enemy
 			if (onHurt)
 				return;
 
+            TimeSingleton.instances.Initiate(0.075f);
 			ChangeAnimation("hurt");
 			onHurt = true;
 			health -= damage;

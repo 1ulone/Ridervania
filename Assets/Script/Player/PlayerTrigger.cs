@@ -1,9 +1,14 @@
 using UnityEngine;
+using TMPro;
 
 public class PlayerTrigger : MonoBehaviour, IDamageable
 {
     [SerializeField] private PlayerStatsData baseWater;
     [SerializeField] private PlayerStatsData blueWater;
+    [SerializeField] private TextMeshProUGUI waterTimeText; 
+    [SerializeField] private float maxWaterTime = 5.0f;
+
+    private float waterTime;
 
     private PlayerTerminal t;
     private PlayerStatsData unchangedData;
@@ -13,6 +18,30 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
     {
         t = GetComponentInParent<PlayerTerminal>();
         hitflash = GetComponentInParent<HitflashComponent>();
+    }
+
+    private void Update()
+    {
+        if (Time.timeScale == 0)
+            return;
+
+        waterTimeText.text = waterTime.ToString("F1");
+        if (!t.onWater)
+        {
+            waterTime = 0.0f;
+            return;
+        }
+
+        if (t.currentForm.tag == "blue")
+        {
+            waterTime = 0.0f;
+            return;
+        }
+
+        waterTime += Time.deltaTime;
+
+        if (waterTime >= maxWaterTime)
+            PlayerTerminal.decreaseHealth(PlayerTerminal.maxHealth);
     }
         
     private void OnTriggerEnter2D(Collider2D other)
@@ -46,6 +75,7 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
             knockDir = -t.facingDirection;
 
 
+        TimeSingleton.instances.Initiate(0.2f);
         t.knockbackDir = knockDir;
         t.knockbackTime = Time.time;
         t.onHurt = true;
@@ -61,11 +91,13 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
     public void AddWaterModifier()
     {
         unchangedData = t.stats;
-        t.stats = t.currentForm != "blue" ? baseWater : blueWater;
+        t.stats = t.currentForm.tag != "blue" ? baseWater : blueWater;
+        PlayerUI.instances.ActivateAirBubbleUI();
     }
 
     private void ResetWaterModifier()
     {
         t.stats = unchangedData; 
+        PlayerUI.instances.DeactivateAirBubbleUI();
     }
 }

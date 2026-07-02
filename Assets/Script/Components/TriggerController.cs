@@ -16,7 +16,7 @@ public class TriggerController : MonoBehaviour
             return;
 
         if (other.TryGetComponent<HitboxController>(out HitboxController hb))
-            if (hb.colorCode != respondTo)
+            if (hb.colorCode != respondTo || respondTo == "dummy")
                 return;
 
         timer = Time.time;

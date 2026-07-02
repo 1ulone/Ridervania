@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class PlayerUI : MonoBehaviour
 {
@@ -8,41 +9,93 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private Sprite[] numSprites;
     [SerializeField] private Sprite[] healthSprites;
 
-    [SerializeField] private Image formIcon;
+    [SerializeField] private Image[] formIcon;
+    [SerializeField] private Image[] selectedForm;
+
     [SerializeField] private Image[] energyNum;
     [SerializeField] private Image[] health;
 
+    [SerializeField] private GameObject bubbleParent;
+    [SerializeField] private Image[] airBubble;
+
     private const int maxHP = 12;
     private int c;
-    private bool testcooldown = false;
+
+    private Form formToGet;
+    private bool choosingForm = false;
+    private bool onMoveChoose = false;
+    private bool onBlink = false;
+    private int currentIndex = -1;
+
+    private float breathTime;
+    private int breathIndex;
 
     private void Awake()
     {
         instances = this;
+        bubbleParent.SetActive(false);
     }
 
-    // private void Update() 
-    // {
-    //     if (InputManager.instance.attack.WasPressedThisFrame())
-    //     {
-    //         if (testcooldown)
-    //             return;
-    //
-    //         testcooldown = true;
-    //         UpdateEnergyUI(c);
-    //
-    //         // testhp += 3;
-    //         // UpdateHealthUI(testhp, false);
-    //         Invoke("ResetCooldown", 0.15f);
-    //     }
-    // }
-    //
-    // private void ResetCooldown()
-    //     => testcooldown = false;
-
-    public void UpdateFormUI(Sprite spr)
+    private void Update()
     {
-        formIcon.sprite = spr;
+        if (bubbleParent.activeSelf && breathIndex >= 0)
+        {
+            breathTime += Time.deltaTime;
+            if (breathTime >= 2.0f)
+            {
+                breathTime = 0.0f;
+                airBubble[breathIndex].enabled = false;
+                breathIndex--;
+            }
+        }
+
+        if (breathIndex < 0)
+            DeactivateAirBubbleUI();
+
+        if (!choosingForm)
+            return;
+
+        if (!onBlink)
+            StartCoroutine(BlinkSprite());
+
+        if ((InputManager.instance.toggleRight.WasPressedThisFrame() || InputManager.instance.toggleLeft.WasPressedThisFrame()) && !onMoveChoose)
+            StartCoroutine(MoveChooseCursor());
+
+        if (InputManager.instance.jump.WasPressedThisFrame())
+        {
+            PlayerTerminal.ReplaceForm(currentIndex, formToGet);
+            UpdateSlotFormUI(currentIndex, formToGet.icon);
+            choosingForm = false;
+            onBlink = false;
+            selectedForm[0].enabled = true;
+            selectedForm[1].enabled = true;
+            Time.timeScale = 1.0f;
+            Dialog.instances.ExitDialog();
+        }
+    }
+
+    private IEnumerator BlinkSprite() 
+    {
+        onBlink = true;
+
+        formIcon[currentIndex].enabled = false;
+        yield return new WaitForSecondsRealtime(0.2f);
+
+        formIcon[currentIndex].enabled = true;
+        yield return new WaitForSecondsRealtime(0.2f);
+
+        onBlink = false;
+    }
+
+    private IEnumerator MoveChooseCursor()
+    {
+        currentIndex = currentIndex == 0 ? 1 : 0;
+        formIcon[0].enabled = true;
+        formIcon[1].enabled = true;
+        onMoveChoose = true;
+
+        yield return new WaitForSecondsRealtime(0.1f);
+        onMoveChoose = false;
     }
 
     public void UpdateHealthUI(int hp, bool damage = true)
@@ -67,7 +120,7 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
-    public void UpdateEnergyUI(int num)
+    public void UpdateTimeUI(int num)
     {
         energyNum[0].sprite = numSprites[num/100];
         energyNum[1].sprite = numSprites[(num/10)%10];
@@ -86,5 +139,49 @@ public class PlayerUI : MonoBehaviour
         energyNum[0].sprite = numSprites[0];
         energyNum[1].sprite = numSprites[0];
         energyNum[2].sprite = numSprites[num];
+    }
+
+    public void UpdateSlotFormUI(int slot, Sprite icon)
+    {
+        formIcon[slot].sprite = icon;
+    }
+
+    public void UpdateSelectedFormUI(int slot)
+    {
+        ResetSelectedFormUI();
+        selectedForm[slot].color = Color.black;
+    }
+
+    public void ResetSelectedFormUI()
+    {
+        selectedForm[0].color = Color.white;
+        selectedForm[1].color = Color.white;
+    }
+
+    public void ChooseDiscardForm(Form newForm) 
+    {
+        StartCoroutine(Dialog.instances.useDialogBox("Which form would you like to discard"));
+
+        choosingForm = true;
+        currentIndex = 0;
+        Time.timeScale = 0;
+        formToGet = newForm;
+    }
+
+    public void ActivateAirBubbleUI()
+    {
+        bubbleParent.SetActive(true);
+        foreach(Image ib in airBubble)
+            ib.enabled = true;
+
+        breathTime = 0;
+        breathIndex = airBubble.Length-1;
+    }
+
+    public void DeactivateAirBubbleUI()
+    {
+        bubbleParent.SetActive(false);
+        foreach(Image ib in airBubble)
+            ib.enabled = true;
     }
 }

@@ -16,7 +16,7 @@ MonoBehaviour:
   movementSpeed: 4
   accelAmount: 5
   deccelAmount: 3.25
-  jumpHeight: 3
+  jumpHeight: 2
   fallSpeed: 10
   maxFallSpeed: 14
   jumpHangTime: 0.33

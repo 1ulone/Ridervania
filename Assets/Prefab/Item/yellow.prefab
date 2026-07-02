@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 2343985018455129636}
   - component: {fileID: 6214866427886104629}
   - component: {fileID: 4337615105308077960}
-  - component: {fileID: 5725684821490261633}
+  - component: {fileID: -1457939717843843867}
   m_Layer: 0
-  m_Name: energyItemBig
+  m_Name: yellow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78,7 +78,7 @@ SpriteRenderer:
   m_SortingLayerID: 1219990145
   m_SortingLayer: 2
   m_SortingOrder: 0
-  m_Sprite: {fileID: 8943728508470143933, guid: 5e2b3ece7c7d58c48af3fecd1dc1e1c0, type: 3}
+  m_Sprite: {fileID: 2639689668230014613, guid: c0c1c4030bb7aff449e94d0ca57da8d8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -126,8 +126,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 0}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.5, y: 0.5}
+    pivot: {x: 0.5714286, y: 0.5}
+    oldSize: {x: 0.4375, y: 0.5}
     newSize: {x: 0.5, y: 0.5}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -135,7 +135,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.5, y: 0.5}
   m_EdgeRadius: 0
---- !u!114 &5725684821490261633
+--- !u!114 &-1457939717843843867
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -144,7 +144,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8179952262578538821}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f1828750cb3ff14a82dfd5212f0e4c5, type: 3}
+  m_Script: {fileID: 11500000, guid: 970057f86a7a69a4a9d7e98c4110f997, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   mask:
@@ -153,5 +153,9 @@ MonoBehaviour:
   respondTo: player
   destroyOther: 0
   waitTime: 0
-  isHeal: 0
-  value: 50
+  form:
+    tag: yellow
+    icon: {fileID: 2639689668230014613, guid: c0c1c4030bb7aff449e94d0ca57da8d8, type: 3}
+    animController: {fileID: 9100000, guid: 3ed544e00df2eb242822239021c958eb, type: 2}
+    hitboxAnimController: {fileID: 9100000, guid: b9821ee29e1a89d4c80f76ee6d3e5b0a, type: 2}
+    statsData: {fileID: 11400000, guid: aa41a28df4e2eeb4ab236726e1d57942, type: 2}
