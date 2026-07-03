@@ -77,6 +77,12 @@ namespace cone.enemy
 
 		protected virtual void Update()
 		{
+            if (SaveManager.loading)
+                return;
+
+            if (health <= 0)
+                ChangeState(dead);
+
 			if (Time.timeScale == 0)
 				return;
 
@@ -96,6 +102,9 @@ namespace cone.enemy
 		
 		protected virtual void FixedUpdate()
 		{
+            if (SaveManager.loading)
+                return;
+
 			if (Time.timeScale == 0)
 				return;
 

@@ -277,7 +277,7 @@ MonoBehaviour:
   groundCheck: {fileID: 2056443103822565733}
   info: {fileID: 4493325731010504161}
   hitbox: {fileID: 7768371802700370151}
-  drawGizmosDebug: 1
+  drawGizmosDebug: 0
 --- !u!114 &1281112522126392164
 MonoBehaviour:
   m_ObjectHideFlags: 0

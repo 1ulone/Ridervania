@@ -17,10 +17,10 @@ MonoBehaviour:
   damage: 1
   movementSpeed: 3
   chaseSpeed: 3
-  idleLength: 0.1
+  idleLength: 2
   patrolLength: 10
-  cooldownLength: 2
-  chaseRadius: 3
+  cooldownLength: 0.15
+  chaseRadius: 0
   attackRadius: 0.75
   collider:
     serializedVersion: 2

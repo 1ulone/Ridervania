@@ -25,11 +25,7 @@ namespace cone.enemy
 		public virtual void Enter() {}
 		public virtual void Exit() {}
 
-		public virtual void Logic() 
-		{
-			if (e.health <= 0)
-				e.ChangeState(e.Dead);
-		}
+		public virtual void Logic()  {}
 
 		public virtual void Fixed() {}
 

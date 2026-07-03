@@ -17,6 +17,12 @@ namespace cone.enemy
 
       	protected override void Update()
         {
+            if (SaveManager.loading)
+                return;
+
+            if (health <= 0)
+                ChangeState(dead);
+
 			if (Time.timeScale == 0)
 				return;
 

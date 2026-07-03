@@ -47,15 +47,25 @@ public class Dialog : MonoBehaviour
             ExitDialog();
         }
     }
+    private const int maxChar = 40;
 
     /*---- TYPEWRITER EFFECT ----*/
     private IEnumerator TypeDialog(string t, int spd)
     {
         dialog.color = new Color(dialog.color.r, dialog.color.g, dialog.color.b, 1);
         dialog.text = "";
+        int count = 0;
+
         foreach(var l in t.ToCharArray())
         {
+            if (l == ' ' && count+5 >= maxChar || count >= maxChar)
+            {
+                yield return new WaitForSecondsRealtime(10f/spd);
+                count = 0;
+                dialog.text = "";
+            }
             dialog.text += l;
+            count++;
             float cpm = l=='.'||l==','?5f/spd:1f/spd;
             yield return new WaitForSecondsRealtime(cpm);
         }

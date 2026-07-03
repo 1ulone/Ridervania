@@ -55,8 +55,6 @@ public class PlayerAttack : MonoBehaviour
         //     { damageable.GetHurt(damage, t.facingDirection); }
 
         hitbox.gameObject.SetActive(true);
-        // hitboxAnvwdiim.name = "hitbox" + t.currentForm;
-
         hitbox.facingDirection = t.facingDirection;
         hitbox.colorCode = t.currentForm.tag;
         hitbox.damage = damage;

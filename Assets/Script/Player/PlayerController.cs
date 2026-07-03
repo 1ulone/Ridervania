@@ -315,6 +315,9 @@ public class PlayerController : MonoBehaviour
         if (Time.timeScale == 0)
             return;
 
+        if (SaveManager.loading)
+            return;
+
         if (t.onHenshin)
             return;
 
@@ -414,6 +417,9 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (SaveManager.loading)
+            return;
+
         if (t.onHenshin || t.onAttack && (t.currentForm.tag != "green" && t.currentForm.tag != "blue"))
         {
             dusttrail.Stop();

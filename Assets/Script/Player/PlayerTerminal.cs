@@ -8,8 +8,8 @@ public class PlayerTerminal : MonoBehaviour
     public const int maxEnergy = 999;
     public const int maxHealth = 12;
 
-    public static Form firstFormSlot { get; private set; }
-    public static Form secondFormSlot { get; private set; }
+    public static Form firstFormSlot { get; set; }
+    public static Form secondFormSlot { get; set; }
 
     // public int formIndex { get; set; }
     public int facingDirection { get; set; }
@@ -30,6 +30,7 @@ public class PlayerTerminal : MonoBehaviour
     public bool onWater { get; set; }
     public bool onGreenJump { get; set; }
     public bool canBeHurt { get; set; }
+    private bool onDeath = false;
 
     public float knockbackTime { get; set; }
     public float lastWaterTime { get; set; }
@@ -68,6 +69,12 @@ public class PlayerTerminal : MonoBehaviour
 
     private void Update()
     {
+        if (health <= 0 && !onDeath)
+        {
+            onDeath = true;
+            StartCoroutine(DeathUI.instances.startDeathPanel());
+        }
+
         if (lastWaterTime > 0) { lastWaterTime -= lastWaterTime; }
     }
 

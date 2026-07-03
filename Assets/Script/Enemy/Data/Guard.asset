@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   colorTag: red
   health: 3
-  damage: 1
+  damage: 12
   movementSpeed: 2.5
   chaseSpeed: 2.5
   idleLength: 2

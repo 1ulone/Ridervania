@@ -16,7 +16,7 @@ public class TriggerController : MonoBehaviour
             return;
 
         if (other.TryGetComponent<HitboxController>(out HitboxController hb))
-            if (hb.colorCode != respondTo || respondTo == "dummy")
+            if (hb.colorCode != respondTo)
                 return;
 
         timer = Time.time;
@@ -24,7 +24,9 @@ public class TriggerController : MonoBehaviour
             Pool.instances.DestroyObject(other.gameObject);
 
         if (waitTime == 0)
+        {
             OnTriggeredEvent();
+        }
     }
 
     private void OnTriggerStay2D(Collider2D other)

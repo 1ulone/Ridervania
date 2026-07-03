@@ -1,56 +1,26 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.InputSystem;
 using TMPro;
 using System.Collections;
 
 public class TitleScreen : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI[] selectedOption;
-    [SerializeField] private PlayerInput input;
 
     private bool onMove, onPress;
     private bool blinking;
     private int index;
- 
-    public InputAction wasd { get; private set; }
-    public InputAction attack { get; private set; }
-
-    private void EnablePlayerInput()
-    {
-        wasd = input.actions["Move"];
-        attack = input.actions["Jump"];
-
-        wasd.Enable();
-        attack.Enable();
-    }
-    
-    private void DisablePlayerInput()
-    {
-        wasd.Disable();
-        attack.Disable();
-    }
-
-    private void OnEnable()
-    {
-        EnablePlayerInput();
-    }
-
-    private void OnDisable()
-    {
-        DisablePlayerInput();
-    }
 
     private void Update()
     {
         if (!blinking)
             StartCoroutine(BlinkCoroutine());
 
-        float dir = wasd.ReadValue<Vector2>().x;
+        float dir = InputManager.instance.wasd.ReadValue<Vector2>().x;
         if (dir != 0 && !onMove)
             StartCoroutine(MoveCursor());
 
-        if (attack.WasPressedThisFrame() && !onPress)
+        if (InputManager.instance.jump.WasPressedThisFrame() && !onPress)
         {
             onPress = true;
             if (index == 0)
@@ -85,13 +55,24 @@ public class TitleScreen : MonoBehaviour
 
     public void StartGame()
     {
-        SceneManager.LoadScene(1);
-        Debug.Log("START");
+        StartCoroutine(SceneLoad());
+        // Debug.Log("START");
+    }
+
+    private IEnumerator SceneLoad()
+    {
+        Time.timeScale = 1;
+        GameObject.Find("EventSystem").gameObject.SetActive(false);
+        Camera.main.GetComponent<AudioListener>().enabled = false;
+
+        yield return SceneManager.LoadSceneAsync(2, LoadSceneMode.Additive);
+        yield return SceneManager.LoadSceneAsync(1, LoadSceneMode.Additive);
+        yield return SceneManager.UnloadSceneAsync(0);
     }
 
     public void ExitGame()
     {
         Application.Quit();
-        Debug.Log("QUIT");
+        // Debug.Log("QUIT");
     }
 }
