@@ -25,7 +25,6 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
         if (Time.timeScale == 0)
             return;
 
-        waterTimeText.text = waterTime.ToString("F1");
         if (!t.onWater)
         {
             waterTime = 0.0f;
@@ -41,7 +40,12 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
         waterTime += Time.deltaTime;
 
         if (waterTime >= maxWaterTime)
-            PlayerTerminal.decreaseHealth(PlayerTerminal.maxHealth/2);
+        {
+            waterTime = 0.0f;
+            PlayerUI.instances.DeactivateAirBubbleUI();
+            PlayerUI.instances.ActivateAirBubbleUI();
+            PlayerTerminal.decreaseHealth(PlayerTerminal.maxHealth/4);
+        }
     }
         
     private void OnTriggerEnter2D(Collider2D other)
@@ -95,12 +99,14 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
     {
         unchangedData = t.stats;
         t.stats = t.currentForm.tag != "blue" ? baseWater : blueWater;
-        PlayerUI.instances.ActivateAirBubbleUI();
+        if (t.currentForm.tag != "blue")
+            PlayerUI.instances.ActivateAirBubbleUI();
     }
 
     private void ResetWaterModifier()
     {
         t.stats = unchangedData; 
-        PlayerUI.instances.DeactivateAirBubbleUI();
+        if (t.currentForm.tag != "blue")
+            PlayerUI.instances.DeactivateAirBubbleUI();
     }
 }

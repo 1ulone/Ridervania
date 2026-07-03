@@ -63,7 +63,10 @@ public class PlayerHenshin : MonoBehaviour
                 rb.constraints = RigidbodyConstraints2D.FreezeAll;
                 PlayerUI.instances.UpdateSelectedFormUI(nf.tag == PlayerTerminal.firstFormSlot.tag ? 0 : 1);
                 if (prevForm != "white")
+                {
                     anim.SetTrigger("switch");
+                    Audio.instances.PlaySFX("henshin");
+                }
             }
             else 
             {

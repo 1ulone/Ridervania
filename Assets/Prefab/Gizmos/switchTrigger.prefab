@@ -9,9 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5483331684180453947}
+  - component: {fileID: 4655010924808394841}
   - component: {fileID: 1717368899760593007}
   - component: {fileID: 6607202309577293697}
-  - component: {fileID: 4655010924808394841}
   m_Layer: 0
   m_Name: switchTrigger
   m_TagString: Untagged
@@ -34,6 +34,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4655010924808394841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4060374251310789548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dba999f73c920b0489e8094d66019eae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  mask:
+    serializedVersion: 2
+    m_Bits: 128
+  respondTo: yellow
+  destroyOther: 1
+  waitTime: 0
+  doorReferences: {fileID: 0}
 --- !u!212 &1717368899760593007
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -135,21 +154,3 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.5, y: 0.5}
   m_EdgeRadius: 0
---- !u!114 &4655010924808394841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4060374251310789548}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dba999f73c920b0489e8094d66019eae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  mask:
-    serializedVersion: 2
-    m_Bits: 128
-  respondTo: yellow
-  destroyOther: 1
-  doorReferences: {fileID: 0}

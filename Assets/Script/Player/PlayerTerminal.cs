@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Collections;
 
 public class PlayerTerminal : MonoBehaviour
 {
@@ -112,24 +113,33 @@ public class PlayerTerminal : MonoBehaviour
             firstFormSlot = f;
             PlayerUI.instances.UpdateSlotFormUI(0, f.icon);
             FindFirstObjectByType<PlayerTerminal>().readyForm = f;
+            return;
         }
-        else 
+
+        if (secondFormSlot == null)
         {
-            if (secondFormSlot == null)
-            {
-                secondFormSlot = f;
-                PlayerUI.instances.UpdateSlotFormUI(1, f.icon);
-            }
+            secondFormSlot = f;
+            PlayerUI.instances.UpdateSlotFormUI(1, f.icon);
         }
     }
 
     public static void ReplaceForm(int i, Form f)
     {
-        Pool.instances.CreateObject(i == 0 ? firstFormSlot.tag : secondFormSlot.tag, FindFirstObjectByType<PlayerTerminal>().transform.position + (Vector3.left*1.5f), Vector3.zero);
-
+        FindFirstObjectByType<PlayerTerminal>().RespawnFormPrefab(i == 0? firstFormSlot.tag : secondFormSlot.tag);
         if (i == 0)
             firstFormSlot = f; else 
         if (i == 1)
             secondFormSlot = f;
+    }
+
+    public void RespawnFormPrefab(string tag)
+    {
+        StartCoroutine(RespawnFormCoroutine(tag));
+    }
+
+    private IEnumerator RespawnFormCoroutine(string tag)
+    {
+        yield return new WaitForSeconds(15.0f);
+        Pool.instances.CreateObject(tag, GameObject.Find("targetFormPrefab").transform.position, Vector3.zero);
     }
 }
