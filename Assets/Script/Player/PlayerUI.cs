@@ -58,7 +58,8 @@ public class PlayerUI : MonoBehaviour
         if (!onBlink)
             StartCoroutine(BlinkSprite());
 
-        if ((InputManager.instance.toggleRight.WasPressedThisFrame() || InputManager.instance.toggleLeft.WasPressedThisFrame()) && !onMoveChoose)
+        float dir = InputManager.instance.wasd.ReadValue<Vector2>().x;
+        if (dir != 0 && !onMoveChoose)
             StartCoroutine(MoveChooseCursor());
 
         if (InputManager.instance.jump.WasPressedThisFrame())
@@ -160,12 +161,14 @@ public class PlayerUI : MonoBehaviour
 
     public void ChooseDiscardForm(Form newForm) 
     {
-        StartCoroutine(Dialog.instances.useDialogBox("Which form would you like to discard"));
-
-        choosingForm = true;
         currentIndex = 0;
         Time.timeScale = 0;
         formToGet = newForm;
+        onMoveChoose = false;
+
+        StartCoroutine(Dialog.instances.useDialogBox("Which form would you like to discard, use [wasd] to move , then [spacebar] to confirm the form you want to switch out", onEndEvent: ()=> {
+            choosingForm = true;
+        }));
     }
 
     public void ActivateAirBubbleUI()

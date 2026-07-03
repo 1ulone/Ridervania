@@ -159,4 +159,4 @@ MonoBehaviour:
     animController: {fileID: 9100000, guid: 10e9cf37180bcdd42af190bf8022163a, type: 2}
     hitboxAnimController: {fileID: 9100000, guid: 8686dc2bb3935a4429742b6cacc64a66, type: 2}
     statsData: {fileID: 11400000, guid: e77a327d3376379428c8234125b964d0, type: 2}
-  showTutorial: 1
+  showTutorial: 0

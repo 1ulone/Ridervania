@@ -126,10 +126,19 @@ public class PlayerTerminal : MonoBehaviour
     public static void ReplaceForm(int i, Form f)
     {
         FindFirstObjectByType<PlayerTerminal>().RespawnFormPrefab(i == 0? firstFormSlot.tag : secondFormSlot.tag);
+
         if (i == 0)
-            firstFormSlot = f; else 
+        {
+            firstFormSlot = f; 
+            PlayerUI.instances.UpdateSlotFormUI(0, firstFormSlot.icon);
+            FindFirstObjectByType<PlayerTerminal>().readyForm = firstFormSlot;
+        } else 
         if (i == 1)
+        {
             secondFormSlot = f;
+            PlayerUI.instances.UpdateSlotFormUI(1, secondFormSlot.icon);
+            FindFirstObjectByType<PlayerTerminal>().readyForm = secondFormSlot;
+        }
     }
 
     public void RespawnFormPrefab(string tag)

@@ -44,7 +44,12 @@ public class Dialog : MonoBehaviour
         {
             yield return new WaitUntil(()=> InputManager.instance.jump.WasPressedThisFrame());
             Time.timeScale = 1.0f;
+            onEndEvent?.Invoke();
             ExitDialog();
+        }
+        else 
+        {
+            onEndEvent?.Invoke();
         }
     }
     private const int maxChar = 40;
