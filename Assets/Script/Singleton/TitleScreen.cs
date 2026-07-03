@@ -11,10 +11,19 @@ public class TitleScreen : MonoBehaviour
     private bool blinking;
     private int index;
 
+    private void Start() 
+    {
+        if (InputManager.instance == null)
+            SceneManager.LoadSceneAsync(4, LoadSceneMode.Additive);
+    }
+
     private void Update()
     {
         if (!blinking)
             StartCoroutine(BlinkCoroutine());
+
+        if (InputManager.instance == null)
+            return;
 
         float dir = InputManager.instance.wasd.ReadValue<Vector2>().x;
         if (dir != 0 && !onMove)
@@ -22,6 +31,7 @@ public class TitleScreen : MonoBehaviour
 
         if (InputManager.instance.jump.WasPressedThisFrame() && !onPress)
         {
+            Audio.instances.PlaySFX("confirm");
             onPress = true;
             if (index == 0)
                 StartGame();
@@ -48,6 +58,7 @@ public class TitleScreen : MonoBehaviour
         index = index == 0 ? 1 : 0;
         selectedOption[0].enabled = true;
         selectedOption[1].enabled = true;
+        Audio.instances.PlaySFX("cursor");
 
         yield return new WaitForSecondsRealtime(0.2f);
         onMove = false;

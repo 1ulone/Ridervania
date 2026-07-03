@@ -116,8 +116,8 @@ public class PlayerController : MonoBehaviour
     {
         if (Physics2D.OverlapBox(groundPos.position, groundCheckSize, 0, colliderMask) && !t.onJump)
         {
-            // if (lastGroundTime == 0)
-            //     Audio.instances.PlaySFX("landed");
+            if (lastGroundTime == 0)
+                Audio.instances.PlaySFX("landed");
 
             lastGroundTime = t.stats.coyoteTime;
             t.lastWaterTime = 0;
@@ -126,8 +126,8 @@ public class PlayerController : MonoBehaviour
 
         if (Physics2D.OverlapBox(rightwallPos.position, wallCheckSize, 0, colliderMask))
         {
-            // if (lastWallTime == 0)
-            //     Audio.instances.PlaySFX("landed");
+            if (lastWallTime == 0)
+                Audio.instances.PlaySFX("landed");
 
             lastWallTime = t.stats.coyoteTime;
         }
@@ -169,7 +169,7 @@ public class PlayerController : MonoBehaviour
 
     private void JumpInput()
     {
-        // Audio.instances.PlaySFX("jump");
+        Audio.instances.PlaySFX("jump");
         lastJumpTime = t.stats.jumpInputBuffer;
     }
 
@@ -248,7 +248,7 @@ public class PlayerController : MonoBehaviour
 
     private void RollStart()
     {
-        // Audio.instances.PlaySFX("dash");
+        Audio.instances.PlaySFX("dash");
         rollTime = Time.time;
         t.onRoll = true;
         t.canBeHurt = false;
@@ -487,6 +487,9 @@ public class PlayerController : MonoBehaviour
         Gizmos.DrawWireCube(groundPos.position, new Vector3(groundCheckSize.x, groundCheckSize.y, 0.1f));
         Gizmos.DrawWireCube(rightwallPos.position, new Vector3(wallCheckSize.x, wallCheckSize.y, 0.1f));
     }
+
+    private void PlayFootstep()
+        => Audio.instances.PlaySFX("footstep");
 
     // NOTE: for now we dont really need this func yet
     // private IEnumerator GoDown() 

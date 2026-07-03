@@ -22,7 +22,10 @@ public class PauseManager : MonoBehaviour
 
         StartCoroutine(CooldownOnToggle());
         Time.timeScale = Time.timeScale == 1 ? 0 : 1;
-        mainPauseObj.SetActive(Time.timeScale == 1 ? false : true);
+
+        bool enterPause = Time.timeScale == 1 ? false : true;
+        mainPauseObj.SetActive(enterPause);
+        Audio.instances.PlaySFX(enterPause ? "pause_in" : "pause_out");
     }
 
     private void Update() 

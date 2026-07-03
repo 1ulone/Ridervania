@@ -41,13 +41,14 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
         waterTime += Time.deltaTime;
 
         if (waterTime >= maxWaterTime)
-            PlayerTerminal.decreaseHealth(PlayerTerminal.maxHealth);
+            PlayerTerminal.decreaseHealth(PlayerTerminal.maxHealth/2);
     }
         
     private void OnTriggerEnter2D(Collider2D other)
     {
 		if (other.gameObject.name == "water" && !t.onWater)
         {
+            Audio.instances.PlaySFX("dash");
             AddWaterModifier();
             t.onWater = true;
         }
@@ -57,6 +58,7 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
     {
 		if (other.gameObject.name == "water" && t.onWater)
         {
+            Audio.instances.PlaySFX("dash");
             t.onWater = false;
             t.lastWaterTime = 0.5f;
             ResetWaterModifier();
@@ -81,6 +83,7 @@ public class PlayerTrigger : MonoBehaviour, IDamageable
         t.onHurt = true;
         PlayerTerminal.decreaseHealth(dmg);
 
+        Audio.instances.PlaySFX("hit0");
         Invoke("ResetHurt", 0.5f);
         StartCoroutine(hitflash.Hitflash());
     }

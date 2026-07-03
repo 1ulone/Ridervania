@@ -21,6 +21,7 @@ public class FlagController : TriggerController
 
         isFlagged = true;
         StartCoroutine(Dialog.instances.useDialogBox("progress saved"));
+        Audio.instances.PlaySFX("flagged");
         Invoke("resetDialog", 5.0f);
         anim.SetTrigger("flagged");
 

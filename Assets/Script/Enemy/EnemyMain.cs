@@ -10,6 +10,7 @@ namespace cone.enemy
 		[SerializeField] protected TextMeshPro info;
         [SerializeField] protected HitboxController hitbox;
 		[SerializeField] protected bool drawGizmosDebug = false;
+        [SerializeField] protected string attackTag;
 
 		protected const float hurtTime = 1f;
 		protected float startHurtTime;
@@ -187,6 +188,7 @@ namespace cone.enemy
 				return;
 
             TimeSingleton.instances.Initiate(0.075f);
+            Audio.instances.PlaySFX("hit1");
 			ChangeAnimation("hurt");
 			onHurt = true;
 			health -= damage;
@@ -203,6 +205,9 @@ namespace cone.enemy
 
             hitbox.damage = data.damage;
             hitbox.facingDirection = FacingDirection;
+
+            if (attackTag != null)
+                Audio.instances.PlaySFX(attackTag);
 
 			// Collider2D ac = Physics2D.OverlapCircle(transform.position + (Vector3.right * FacingDirection), 1f, data.player);
 			// if (ac != null && ac.TryGetComponent<IDamageable>(out IDamageable damageable)) 

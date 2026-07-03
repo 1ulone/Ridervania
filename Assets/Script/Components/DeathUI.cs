@@ -47,6 +47,7 @@ public class DeathUI : MonoBehaviour
 
         if (InputManager.instance.jump.WasPressedThisFrame())
         {
+            Audio.instances.PlaySFX("confirm");
             enableOption = false;
             if (currentIndex == 0)
                 SaveManager.instances.RestartLevel();
@@ -64,6 +65,7 @@ public class DeathUI : MonoBehaviour
         currentIndex = currentIndex == 0 ? 1 : 0;
         options[0].enabled = true;
         options[1].enabled = true;
+        Audio.instances.PlaySFX("cursor");
 
         yield return new WaitForSecondsRealtime(0.2f);
 

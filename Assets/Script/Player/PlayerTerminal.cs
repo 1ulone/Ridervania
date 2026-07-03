@@ -72,6 +72,7 @@ public class PlayerTerminal : MonoBehaviour
         if (health <= 0 && !onDeath)
         {
             onDeath = true;
+            Audio.instances.PlaySFX("dead");
             StartCoroutine(DeathUI.instances.startDeathPanel());
         }
 

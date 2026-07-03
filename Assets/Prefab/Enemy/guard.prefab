@@ -225,7 +225,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -436,6 +436,7 @@ MonoBehaviour:
   info: {fileID: 4493325731010504161}
   hitbox: {fileID: 7768371802700370151}
   drawGizmosDebug: 0
+  attackTag: slash
   Shield: {fileID: 190982704188688439}
   ShieldHealth: 2
 --- !u!212 &8099016059134404713

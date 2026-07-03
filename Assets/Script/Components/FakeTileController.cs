@@ -56,6 +56,7 @@ public class FakeTileController : TriggerController
         if (isFalling)
             return;
 
+        Audio.instances.PlaySFX("popdown");
         isFalling = true;
         if (neighbourTile.Length > 0)
         {
@@ -65,7 +66,6 @@ public class FakeTileController : TriggerController
 
         rb.bodyType = RigidbodyType2D.Dynamic;
         box.gameObject.layer = 10;
-        // Invoke("removeCollider", 0.1f);
         Invoke("deleteObject", 2.0f);
     }
 

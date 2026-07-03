@@ -6,6 +6,7 @@ public class HealItemController : TriggerController
 
     protected override void OnTriggeredEvent()
     {
+        Audio.instances.PlaySFX("healed");
         PlayerTerminal.addHealth(value);
         Pool.instances.DestroyObject(this.gameObject);
     }

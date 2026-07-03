@@ -11,6 +11,7 @@ public class FormItemController : TriggerController
         if (showTutorial)
             StartCoroutine(Dialog.instances.useDialogBox("Press [k] to perform a transformation", forcePrompt: true));
 
+        Audio.instances.PlaySFX("healed");
         GetComponent<BoxCollider2D>().enabled = false;
         GetComponent<SpriteRenderer>().enabled = false;
     }

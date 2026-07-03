@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: Guard
   m_EditorClassIdentifier: 
   colorTag: red
-  health: 3
-  damage: 12
+  health: 4
+  damage: 2
   movementSpeed: 2.5
   chaseSpeed: 2.5
   idleLength: 2
   patrolLength: 3
   cooldownLength: 1
   chaseRadius: 5
-  attackRadius: 0.75
+  attackRadius: 1.25
   collider:
     serializedVersion: 2
     m_Bits: 8

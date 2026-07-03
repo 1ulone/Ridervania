@@ -36,6 +36,7 @@ public class PlayerAttack : MonoBehaviour
         {
             t.onAttack = true;
             canAttack = false;
+            Audio.instances.PlaySFX("slash");
         }
 
         if (time == 0)

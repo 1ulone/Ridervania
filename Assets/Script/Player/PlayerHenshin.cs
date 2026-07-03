@@ -27,6 +27,15 @@ public class PlayerHenshin : MonoBehaviour
         // PlayerUI.instances.UpdateFormUI(baseForm.icon);
     }
 
+    public void HenshinSFX()
+        => Audio.instances.PlaySFX("henshin");
+
+    public void SwipeSFX()
+        => Audio.instances.PlaySFX("dash");
+
+    public void AuraSFX()
+        => Audio.instances.PlaySFX("warp");
+
     private void Update()
     {
         if (Time.timeScale == 0)

@@ -6,6 +6,7 @@ public class HintController : MonoBehaviour, IDamageable
     public string colorCode() { return "dummy"; }
     public void GetHurt(int damage, int knockDir)
     {
+        Audio.instances.PlaySFX("hit2");
         StartCoroutine(Dialog.instances.useDialogBox(message, forcePrompt: true));
     }
 }

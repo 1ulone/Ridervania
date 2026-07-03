@@ -55,6 +55,7 @@ public class Dialog : MonoBehaviour
         dialog.color = new Color(dialog.color.r, dialog.color.g, dialog.color.b, 1);
         dialog.text = "";
         int count = 0;
+        Audio.instances.LoopedSfx("dialog");
 
         foreach(var l in t.ToCharArray())
         {
@@ -70,7 +71,7 @@ public class Dialog : MonoBehaviour
             yield return new WaitForSecondsRealtime(cpm);
         }
 
-//		AudioManager.instances.ExitLoopedClip();
+        Audio.instances.ExitLoopedSfx();
         currentCoroutine = null;
     }
 
@@ -79,5 +80,6 @@ public class Dialog : MonoBehaviour
     {	
         dialog.text = "";
         dialogbox.gameObject.SetActive(false);
+        Audio.instances.ExitLoopedSfx();
     }
 }

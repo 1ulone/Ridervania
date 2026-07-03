@@ -7,6 +7,7 @@ namespace cone.enemy
 
 		public override void Enter()
 		{
+            Audio.instances.PlaySFX("edead");
 			e.gameObject.SetActive(false);
 		}
 	}

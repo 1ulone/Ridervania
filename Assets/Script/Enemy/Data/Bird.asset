@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f1e6e6e1be18a240bfea52f2ca12923, type: 3}
+  m_Name: Bird
+  m_EditorClassIdentifier: 
+  colorTag: green
+  health: 2
+  damage: 1
+  movementSpeed: 3
+  chaseSpeed: 3
+  idleLength: 2
+  patrolLength: 10
+  cooldownLength: 0.15
+  chaseRadius: 0
+  attackRadius: 0.75
+  collider:
+    serializedVersion: 2
+    m_Bits: 8
+  player:
+    serializedVersion: 2
+    m_Bits: 64
+  hurtForEnemy:
+    serializedVersion: 2
+    m_Bits: 128
+  checkChase: 0
+  checkPlayerElevation: 0

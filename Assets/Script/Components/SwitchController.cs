@@ -19,6 +19,7 @@ public class SwitchController : TriggerController
         if (isOpen)
             return;
 
+        Audio.instances.PlaySFX("healed");
         doorReferences.OpenDoor();
         spriteRenderer.color = Color.white;
         isOpen = true;
